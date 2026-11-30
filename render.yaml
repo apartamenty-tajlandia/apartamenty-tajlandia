@@ -3,6 +3,8 @@ services:
     name: apartamenty-tajlandia-api
     runtime: node
     plan: free
+    # Same region as the MongoDB Atlas cluster (AWS eu-central-1).
+    region: frankfurt
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start

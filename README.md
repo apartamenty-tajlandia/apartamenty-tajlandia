@@ -78,14 +78,14 @@ Zmienne środowiskowe: patrz `backend/.env.example`. Powiadomienia są opcjonaln
 
 ### Baza na MongoDB Atlas
 
-1. Na [mongodb.com/atlas](https://www.mongodb.com/atlas) utwórz darmowy klaster (M0).
-2. **Database Access**: dodaj użytkownika z hasłem. **Network Access**: dodaj `0.0.0.0/0` (Render nie ma stałego adresu IP).
+1. Na [mongodb.com/atlas](https://www.mongodb.com/atlas) utwórz darmowy klaster (Free) w regionie AWS Frankfurt (`eu-central-1`), tym samym co serwis na Render.
+2. **Database Access**: dodaj użytkownika z hasłem i uprawnieniem `readWrite` tylko do bazy `apartamenty`. **Network Access**: dodaj `0.0.0.0/0` (Render nie ma stałego adresu IP).
 3. **Connect > Drivers**: skopiuj adres `mongodb+srv://...` do `MONGODB_URI`.
 4. Lokalnie z ustawionym `MONGODB_URI` uruchom `npm run seed` w `backend/`, żeby dodać przykładowe oferty (opcjonalnie).
 
 ### Backend na Render
 
-1. Na [render.com](https://render.com) wybierz **New > Blueprint** i wskaż repozytorium. `render.yaml` skonfiguruje usługę (katalog `backend/`, plan darmowy, health check, losowy `ADMIN_TOKEN_SECRET`).
+1. Na [render.com](https://render.com) wybierz **New > Blueprint** i wskaż repozytorium. `render.yaml` skonfiguruje usługę (katalog `backend/`, plan darmowy, region Frankfurt, health check, losowy `ADMIN_TOKEN_SECRET`).
 2. W panelu Render uzupełnij `MONGODB_URI`, `ADMIN_PASSWORD` oraz (opcjonalnie) zmienne powiadomień.
 3. Adres API (np. `https://apartamenty-tajlandia-api.onrender.com`) wpisz w `frontend/src/environments/environment.ts` (`apiUrl`), jeśli różni się od obecnego.
 
