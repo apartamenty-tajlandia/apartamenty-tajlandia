@@ -7,8 +7,7 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-
-export type RequestState = 'idle' | 'loading' | 'success' | 'error';
+import { RequestDialogView } from '../../../core/services/request-dialog.service';
 
 /**
  * Modal shown for every request sent to the backend: progress while waiting,
@@ -21,8 +20,7 @@ export type RequestState = 'idle' | 'loading' | 'success' | 'error';
   templateUrl: './status-dialog.html',
 })
 export class StatusDialogComponent {
-  readonly state = input<RequestState>('idle');
-  readonly errorDetail = input<string>('');
+  readonly view = input.required<RequestDialogView>();
   readonly closed = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -30,7 +28,7 @@ export class StatusDialogComponent {
   constructor() {
     effect(() => {
       const element = this.dialog().nativeElement;
-      const shouldOpen = this.state() !== 'idle';
+      const shouldOpen = this.view().state !== 'idle';
       if (shouldOpen && !element.open) {
         element.showModal();
       } else if (!shouldOpen && element.open) {
@@ -41,8 +39,12 @@ export class StatusDialogComponent {
 
   protected onCancel(event: Event): void {
     event.preventDefault();
-    if (this.state() !== 'loading') {
+    if (this.view().state !== 'loading') {
       this.closed.emit();
     }
+  }
+
+  protected reload(): void {
+    location.reload();
   }
 }

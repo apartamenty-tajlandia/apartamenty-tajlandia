@@ -1,9 +1,23 @@
+import { APP_LOCALES, AppLocale } from '../models/apartment.model';
+
 export const SITE_CONFIG = {
   name: 'Apartamenty Tajlandia',
   email: 'kontakt@apartamenty-tajlandia.pl',
   whatsappNumber: '48600000000',
   whatsappDisplay: '+48 600 000 000',
-  supportedLocales: ['pl', 'en'] as const,
+  supportedLocales: APP_LOCALES,
+  currency: 'USD',
+  heroImage:
+    'https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?auto=format&fit=crop&w=2000&q=75',
+};
+
+/** Labels in the language switcher, written in their own language. */
+export const LOCALE_NAMES: Record<AppLocale, string> = {
+  pl: 'Polski',
+  en: 'English',
+  ru: 'Русский',
+  de: 'Deutsch',
+  zh: '中文',
 };
 
 export function whatsappLink(text?: string): string {

@@ -1,14 +1,13 @@
 @let f = filter();
-@let guests = f.guests ?? 1;
 <section class="container-page pt-10">
   <p class="eyebrow" i18n="@@list.eyebrow">Oferta</p>
-  <h1 class="mt-2 text-4xl font-semibold" i18n="@@list.title">Apartamenty w Tajlandii</h1>
+  <h1 class="mt-2 text-4xl font-semibold" i18n="@@list.title">Nieruchomości na sprzedaż w Tajlandii</h1>
   <p class="mt-2 text-muted" i18n="@@list.subtitle">
-    Wybierz miasto, liczbę gości i budżet, a pokażemy pasujące miejsca.
+    Apartamenty, wille, domy i działki, które mogą kupić cudzoziemcy. Ceny w USD.
   </p>
 </section>
 
-<section class="container-page mt-8 grid items-start gap-6 lg:grid-cols-[260px_1fr]">
+<section class="container-page mt-8 grid items-start gap-6 lg:grid-cols-[280px_1fr]">
   <aside class="card p-5 lg:sticky lg:top-24" i18n-aria-label="@@list.filters" aria-label="Filtry">
     <div class="flex items-center justify-between">
       <h2 class="font-sans text-base font-semibold" i18n="@@list.filters">Filtry</h2>
@@ -27,25 +26,13 @@
     <fieldset class="mt-5">
       <legend class="text-sm font-semibold" i18n="@@list.city">Miasto</legend>
       <div class="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="rounded-full px-3 py-1.5 text-sm transition"
-          [class]="!f.city ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
-          [attr.aria-pressed]="!f.city"
-          (click)="setCity(undefined)"
-          i18n="@@list.allCities"
-        >
-          Wszystkie
-        </button>
         @for (city of cities(); track city.id) {
           <button
             type="button"
             class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="
-              f.city === city.id ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'
-            "
+            [class]="f.city === city.id ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.city === city.id"
-            (click)="setCity(city.id)"
+            (click)="toggle('city', city.id)"
           >
             {{ city.name }}
           </button>
@@ -54,89 +41,114 @@
     </fieldset>
 
     <fieldset class="mt-6">
-      <legend class="text-sm font-semibold" i18n="@@list.guests">Liczba osób</legend>
-      <div class="mt-2 flex items-center justify-between rounded-full bg-sand-100 p-1">
-        <button
-          type="button"
-          class="flex size-8 items-center justify-center rounded-full bg-white shadow-sm disabled:opacity-40"
-          [disabled]="guests <= 1"
-          (click)="changeGuests(-1)"
-          i18n-aria-label="@@list.fewerGuests"
-          aria-label="Mniej osób"
-        >
-          <app-icon name="minus" [size]="14" />
-        </button>
-        <span class="text-sm font-medium" i18n="@@list.guestsCount">{guests, plural,
-          =1 {1 osoba}
-          few {{{guests}} osoby}
-          other {{{guests}} osób}
-        }</span>
-        <button
-          type="button"
-          class="flex size-8 items-center justify-center rounded-full bg-white shadow-sm"
-          (click)="changeGuests(1)"
-          i18n-aria-label="@@list.moreGuests"
-          aria-label="Więcej osób"
-        >
-          <app-icon name="plus" [size]="14" />
-        </button>
+      <legend class="text-sm font-semibold" i18n="@@list.type">Typ nieruchomości</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (type of propertyTypes; track type) {
+          <button
+            type="button"
+            class="rounded-full px-3 py-1.5 text-sm transition"
+            [class]="f.type === type ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [attr.aria-pressed]="f.type === type"
+            (click)="toggle('type', type)"
+          >
+            {{ typeLabels[type] }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <label class="mt-6 block">
+      <span class="text-sm font-semibold" i18n="@@list.ownership">Forma własności</span>
+      <select
+        #ownership
+        class="field mt-2"
+        [value]="f.ownership ?? ''"
+        (change)="setOwnership(ownership.value)"
+      >
+        <option value="" [selected]="!f.ownership" i18n="@@list.any">Dowolna</option>
+        @for (type of ownershipTypes; track type) {
+          <option [value]="type" [selected]="f.ownership === type">{{ ownershipLabels[type] }}</option>
+        }
+      </select>
+    </label>
+
+    <fieldset class="mt-6">
+      <legend class="text-sm font-semibold" i18n="@@list.status">Stan budowy</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (status of statuses; track status) {
+          <button
+            type="button"
+            class="rounded-full px-3 py-1.5 text-sm transition"
+            [class]="f.status === status ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [attr.aria-pressed]="f.status === status"
+            (click)="toggle('status', status)"
+          >
+            {{ statusLabels[status] }}
+          </button>
+        }
       </div>
     </fieldset>
 
     <fieldset class="mt-6">
-      <div class="flex items-baseline justify-between">
-        <legend class="text-sm font-semibold" i18n="@@list.pricePerNight">Cena za noc</legend>
-        <span class="text-xs text-muted" i18n="@@list.upTo"
-          >do {{ shownPrice() | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</span
+      <legend class="text-sm font-semibold" i18n="@@list.budget">Budżet (USD)</legend>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <select
+          #minPrice
+          class="field"
+          i18n-aria-label="@@list.priceFrom"
+          aria-label="Cena od"
+          (change)="setPrice('minPrice', minPrice.value)"
         >
-      </div>
-      <input
-        #price
-        type="range"
-        class="mt-3 w-full accent-coral-500"
-        [min]="priceBounds().min"
-        [max]="sliderMax()"
-        [step]="priceStep"
-        [value]="shownPrice()"
-        (input)="previewPrice(price.value)"
-        (change)="commitPrice(price.value)"
-        i18n-aria-label="@@list.pricePerNight"
-        aria-label="Cena za noc"
-      />
-      <div class="flex justify-between text-[11px] text-muted">
-        <span>{{ priceBounds().min | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</span>
-        <span>{{ sliderMax() | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</span>
+          <option value="" [selected]="!f.minPrice" i18n="@@list.priceFrom">Cena od</option>
+          @for (step of priceSteps; track step) {
+            <option [value]="step" [selected]="f.minPrice === step">{{ step | price }}</option>
+          }
+        </select>
+        <select
+          #maxPrice
+          class="field"
+          i18n-aria-label="@@list.priceTo"
+          aria-label="Cena do"
+          (change)="setPrice('maxPrice', maxPrice.value)"
+        >
+          <option value="" [selected]="!f.maxPrice" i18n="@@list.priceTo">Cena do</option>
+          @for (step of priceSteps; track step) {
+            <option [value]="step" [selected]="f.maxPrice === step">{{ step | price }}</option>
+          }
+        </select>
       </div>
     </fieldset>
 
-    @if (f.checkIn && f.checkOut) {
-      <div class="mt-6 rounded-xl bg-lagoon-500/10 p-3 text-sm text-lagoon-700">
-        <p class="font-semibold" i18n="@@list.availableIn">Wolne w terminie</p>
-        <p>{{ f.checkIn | date: 'd MMM' }} – {{ f.checkOut | date: 'd MMM y' }}</p>
-        <button
-          type="button"
-          class="mt-1 text-xs underline"
-          (click)="clearDates()"
-          i18n="@@list.clearDates"
-        >
-          Usuń daty
-        </button>
+    <fieldset class="mt-6">
+      <legend class="text-sm font-semibold" i18n="@@list.bedrooms">Sypialnie</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (count of bedroomOptions; track count) {
+          <button
+            type="button"
+            class="rounded-full px-3 py-1.5 text-sm transition"
+            [class]="f.bedrooms === count ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [attr.aria-pressed]="f.bedrooms === count"
+            (click)="toggle('bedrooms', count)"
+          >
+            {{ count }}+
+          </button>
+        }
       </div>
-    }
+    </fieldset>
   </aside>
 
   <div>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-muted" aria-live="polite">
         @if (results(); as list) {
-          <span i18n="@@list.found">Znaleziono</span>&#32;<strong
+          <span i18n="@@list.found">Znaleziono</span>&ngsp;<strong
             class="text-ink"
             i18n="@@list.foundCount"
-            >{list.length, plural,
-              =0 {0 apartamentów}
-              =1 {1 apartament}
-              few {{{list.length}} apartamenty}
-              other {{{list.length}} apartamentów}
+            >{list.total, plural,
+              =0 {0 ofert}
+              =1 {1 ofertę}
+              few {{{list.total}} oferty}
+              other {{{list.total}} ofert}
             }</strong
           >
         }
@@ -146,12 +158,11 @@
         <select
           #sort
           class="rounded-full border border-sand-300 bg-white px-3 py-1.5 text-sm text-ink focus:outline-none"
-          [value]="f.sort ?? 'recommended'"
           (change)="setSort(sort.value)"
         >
-          @for (option of sortOptions; track option.value) {
-            <option [value]="option.value" [selected]="option.value === (f.sort ?? 'recommended')">
-              {{ option.label }}
+          @for (option of sorts; track option) {
+            <option [value]="option" [selected]="option === (f.sort ?? 'recommended')">
+              {{ sortLabels[option] }}
             </option>
           }
         </select>
@@ -159,22 +170,35 @@
     </div>
 
     @if (results(); as list) {
-      @if (list.length) {
+      @if (list.items.length) {
         <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          @for (apartment of list; track apartment.id) {
-            <app-apartment-card [apartment]="apartment" [linkParams]="stayParams()" />
+          @for (apartment of list.items; track apartment.id) {
+            <app-apartment-card [apartment]="apartment" />
           }
         </div>
+        @if (hasMore()) {
+          <div class="mt-8 flex justify-center">
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="loadingMore()"
+              (click)="showMore()"
+              i18n="@@list.showMore"
+            >
+              Pokaż więcej
+            </button>
+          </div>
+        }
       } @else {
         <div class="card mt-4 flex flex-col items-center px-6 py-16 text-center">
           <span class="flex size-12 items-center justify-center rounded-full bg-sand-100 text-muted"
             ><app-icon name="search" [size]="22"
           /></span>
           <p class="mt-4 font-serif text-xl font-semibold" i18n="@@list.emptyTitle">
-            Brak apartamentów dla tych filtrów
+            Brak ofert dla tych filtrów
           </p>
           <p class="mt-1 text-sm text-muted" i18n="@@list.emptyText">
-            Zmień miasto, termin lub budżet albo napisz do nas, a znajdziemy coś dla Ciebie.
+            Zmień filtry albo napisz do nas: mamy też oferty, których nie publikujemy.
           </p>
           <div class="mt-5 flex gap-3">
             <button type="button" class="btn-primary" (click)="reset()" i18n="@@list.clearFilters">

@@ -1,0 +1,109 @@
+@let current = query().status;
+<div class="flex flex-wrap gap-2" role="group" i18n-aria-label="@@admin.inquiryFilter" aria-label="Filtr statusu">
+  @for (status of statuses; track status) {
+    <button
+      type="button"
+      class="rounded-full px-3 py-1.5 text-sm font-medium transition"
+      [class]="current === status ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+      [attr.aria-pressed]="current === status"
+      (click)="filterBy(status)"
+    >
+      {{ statusLabels[status] }}
+    </button>
+  }
+  <button
+    type="button"
+    class="rounded-full px-3 py-1.5 text-sm font-medium transition"
+    [class]="current === '' ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+    [attr.aria-pressed]="current === ''"
+    (click)="filterBy('')"
+    i18n="@@admin.inquiryAll"
+  >
+    Wszystkie
+  </button>
+</div>
+
+@if (result(); as list) {
+  <ul class="mt-4 space-y-3">
+    @for (inquiry of list.items; track inquiry.id) {
+      <li class="card p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p class="font-semibold">
+              {{ inquiry.name }}
+              @if (inquiry.country) {
+                <span class="font-normal text-muted">· {{ inquiry.country }}</span>
+              }
+            </p>
+            <p class="mt-0.5 text-sm">
+              <a [href]="'mailto:' + inquiry.email" class="text-lagoon-600 hover:underline">{{
+                inquiry.email
+              }}</a>
+              @if (inquiry.phone) {
+                <span class="text-muted"> · {{ inquiry.phone }}</span>
+              }
+            </p>
+          </div>
+          <p class="text-xs text-muted">
+            {{ inquiry.createdAt | date: 'short' }} · {{ localeNames[inquiry.locale] }}
+          </p>
+        </div>
+
+        <div class="mt-3 flex flex-wrap gap-1.5 text-xs">
+          @if (inquiry.apartmentSlug) {
+            <a
+              [routerLink]="['/apartamenty', inquiry.apartmentSlug]"
+              target="_blank"
+              class="chip hover:!bg-sand-200"
+              >{{ inquiry.apartmentSlug }}</a
+            >
+          } @else {
+            <span class="chip" i18n="@@admin.inquiryGeneral">Pytanie ogólne</span>
+          }
+          @if (inquiry.interest) {
+            <span class="chip !bg-lagoon-500/10 !text-lagoon-700">{{
+              interestLabels[inquiry.interest]
+            }}</span>
+          }
+          @if (inquiry.preferredDate) {
+            <span class="chip" i18n="@@admin.inquiryDate"
+              >Termin: {{ inquiry.preferredDate | date: 'mediumDate' }}</span
+            >
+          }
+        </div>
+
+        @if (inquiry.message) {
+          <p class="mt-3 text-sm whitespace-pre-line text-ink/85">{{ inquiry.message }}</p>
+        }
+
+        <div class="mt-4 flex flex-wrap gap-2 border-t border-sand-100 pt-3">
+          @for (status of statuses; track status) {
+            <button
+              type="button"
+              class="rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-40"
+              [class]="
+                inquiry.status === status
+                  ? 'bg-ink text-white'
+                  : 'text-lagoon-600 hover:bg-lagoon-500/10'
+              "
+              [disabled]="updating() !== null"
+              (click)="setStatus(inquiry, status)"
+            >
+              {{ statusLabels[status] }}
+            </button>
+          }
+        </div>
+      </li>
+    } @empty {
+      <li class="card px-4 py-10 text-center text-muted" i18n="@@admin.noInquiries">
+        Brak zapytań.
+      </li>
+    }
+  </ul>
+  <app-admin-pager
+    [page]="query().page"
+    [total]="list.total"
+    [limit]="limit"
+    (pageChange)="goTo($event)"
+  />
+}

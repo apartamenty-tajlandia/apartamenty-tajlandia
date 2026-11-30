@@ -12,3 +12,30 @@ services:
         value: "22"
       - key: CORS_ORIGINS
         value: https://apartamenty-tajlandia.vercel.app
+      - key: ADMIN_URL
+        value: https://apartamenty-tajlandia.vercel.app/pl/admin/zapytania
+      - key: MONGODB_DB
+        value: apartamenty
+      - key: ADMIN_TOKEN_SECRET
+        generateValue: true
+      # Values below are entered in the Render dashboard, never committed.
+      - key: MONGODB_URI
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: NOTIFY_EMAIL
+        sync: false
+      - key: CALLMEBOT_PHONE
+        sync: false
+      - key: CALLMEBOT_APIKEY
+        sync: false

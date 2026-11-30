@@ -11,12 +11,18 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { switchMap, tap } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { SITE_CONFIG } from '../../../core/config/site.config';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
-import { AMENITY_LABELS } from '../../../core/i18n/amenity-labels';
+import {
+  AMENITY_LABELS,
+  OWNERSHIP_HINTS,
+  OWNERSHIP_LABELS,
+  PROPERTY_TYPE_LABELS,
+  STATUS_LABELS,
+} from '../../../core/i18n/listing-labels';
 import { Apartment } from '../../../core/models/apartment.model';
-import { fromListQueryParams } from '../../../core/utils/apartment-query-params';
+import { parseYearMonth } from '../../../core/utils/date.utils';
 
 @Component({
   selector: 'app-apartment-detail',
@@ -31,9 +37,10 @@ export class ApartmentDetailComponent {
   private readonly title = inject(Title);
 
   protected readonly amenityLabels = AMENITY_LABELS;
-  protected readonly checkIn = signal('');
-  protected readonly checkOut = signal('');
-  protected readonly guests = signal(2);
+  protected readonly typeLabels = PROPERTY_TYPE_LABELS;
+  protected readonly ownershipLabels = OWNERSHIP_LABELS;
+  protected readonly ownershipHints = OWNERSHIP_HINTS;
+  protected readonly statusLabels = STATUS_LABELS;
   protected readonly activePhoto = signal(0);
 
   private readonly gallery = viewChild<ElementRef<HTMLDialogElement>>('gallery');
@@ -41,10 +48,14 @@ export class ApartmentDetailComponent {
   protected readonly apartment = toSignal<Apartment | undefined | null>(
     this.route.paramMap.pipe(
       switchMap((params) => this.repository.getBySlug(params.get('slug') ?? '')),
-      tap((apartment) => this.prefillStay(apartment)),
     ),
     { initialValue: null },
   );
+
+  protected readonly completion = computed(() => {
+    const date = this.apartment()?.completionDate;
+    return date ? parseYearMonth(date) : null;
+  });
 
   protected readonly mapUrl = computed<SafeResourceUrl | null>(() => {
     const apartment = this.apartment();
@@ -79,16 +90,5 @@ export class ApartmentDetailComponent {
   protected stepPhoto(step: number): void {
     const count = this.apartment()?.images.length ?? 1;
     this.activePhoto.update((index) => (index + step + count) % count);
-  }
-
-  private prefillStay(apartment: Apartment | undefined): void {
-    if (!apartment) return;
-    const stay = fromListQueryParams(
-      this.route.snapshot.queryParams,
-      (value): value is never => false,
-    );
-    this.checkIn.set(stay.checkIn ?? '');
-    this.checkOut.set(stay.checkOut ?? '');
-    this.guests.set(Math.min(stay.guests ?? 2, apartment.maxGuests));
   }
 }

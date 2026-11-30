@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Apartment } from '../../../core/models/apartment.model';
+import { PROPERTY_TYPE_LABELS, STATUS_LABELS } from '../../../core/i18n/listing-labels';
+import { ApartmentSummary } from '../../../core/models/apartment.model';
 
 @Component({
   selector: 'app-apartment-card',
@@ -9,7 +10,8 @@ import { Apartment } from '../../../core/models/apartment.model';
   templateUrl: './apartment-card.html',
 })
 export class ApartmentCardComponent {
-  readonly apartment = input.required<Apartment>();
-  /** Query params (e.g. selected dates) carried over to the detail page. */
-  readonly linkParams = input<Record<string, string | number>>({});
+  readonly apartment = input.required<ApartmentSummary>();
+
+  protected readonly typeLabels = PROPERTY_TYPE_LABELS;
+  protected readonly statusLabels = STATUS_LABELS;
 }

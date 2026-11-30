@@ -1,13 +1,26 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map, switchMap } from 'rxjs';
+import { Subject, exhaustMap, finalize, map, startWith, switchMap } from 'rxjs';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
-import { ApartmentFilter, ApartmentSort, CityId } from '../../../core/models/apartment.model';
+import {
+  OWNERSHIP_LABELS,
+  PROPERTY_TYPE_LABELS,
+  SORT_LABELS,
+  STATUS_LABELS,
+} from '../../../core/i18n/listing-labels';
+import {
+  APARTMENT_SORTS,
+  ApartmentFilter,
+  ApartmentSummary,
+  LISTING_STATUSES,
+  OWNERSHIP_TYPES,
+  PRICE_STEPS,
+  PROPERTY_TYPES,
+} from '../../../core/models/apartment.model';
 import {
   fromListQueryParams,
   toListQueryParams,
-  toStayQueryParams,
 } from '../../../core/utils/apartment-query-params';
 
 @Component({
@@ -21,6 +34,17 @@ export class ApartmentListComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly propertyTypes = PROPERTY_TYPES;
+  protected readonly ownershipTypes = OWNERSHIP_TYPES;
+  protected readonly statuses = LISTING_STATUSES;
+  protected readonly sorts = APARTMENT_SORTS;
+  protected readonly priceSteps = PRICE_STEPS;
+  protected readonly bedroomOptions = [1, 2, 3, 4];
+  protected readonly typeLabels = PROPERTY_TYPE_LABELS;
+  protected readonly ownershipLabels = OWNERSHIP_LABELS;
+  protected readonly statusLabels = STATUS_LABELS;
+  protected readonly sortLabels = SORT_LABELS;
+
   private readonly filter$ = this.route.queryParams.pipe(
     map((params) => fromListQueryParams(params, (value) => this.repository.isCityId(value))),
   );
@@ -28,59 +52,67 @@ export class ApartmentListComponent {
   protected readonly filter = toSignal(this.filter$, {
     initialValue: { sort: 'recommended' } as ApartmentFilter,
   });
-  protected readonly results = toSignal(
-    this.filter$.pipe(switchMap((filter) => this.repository.search(filter))),
-  );
   protected readonly cities = toSignal(this.repository.getCitySummaries(), { initialValue: [] });
-  protected readonly priceBounds = toSignal(this.repository.getPriceBounds(), {
-    initialValue: { min: 0, max: 1000 },
-  });
 
-  protected readonly priceStep = 10;
-  protected readonly sliderMax = computed(() => Math.ceil(this.priceBounds().max / 100) * 100);
-  protected readonly draftPrice = signal<number | null>(null);
-  protected readonly shownPrice = computed(
-    () => this.draftPrice() ?? this.filter().maxPrice ?? this.sliderMax(),
+  private readonly loadMore$ = new Subject<void>();
+  protected readonly loadingMore = signal(false);
+
+  /** A new filter restarts from page 1; "show more" appends the next page, ignoring double clicks. */
+  protected readonly results = toSignal(
+    this.filter$.pipe(
+      switchMap((filter) => {
+        let loaded: { items: ApartmentSummary[]; total: number; page: number } | undefined;
+        return this.loadMore$.pipe(
+          startWith(undefined),
+          exhaustMap(() => {
+            this.loadingMore.set(Boolean(loaded));
+            return this.repository
+              .search(filter, (loaded?.page ?? 0) + 1)
+              .pipe(finalize(() => this.loadingMore.set(false)));
+          }),
+          map((page) => {
+            loaded = {
+              items: [...(loaded?.items ?? []), ...page.items],
+              total: page.total,
+              page: page.page,
+            };
+            return loaded;
+          }),
+        );
+      }),
+    ),
   );
-  protected readonly stayParams = computed(() => toStayQueryParams(this.filter()));
+  protected readonly hasMore = computed(() => {
+    const results = this.results();
+    return Boolean(results && results.items.length < results.total);
+  });
   protected readonly hasActiveFilters = computed(() => {
-    const { city, guests, maxPrice, checkIn } = this.filter();
-    return Boolean(city || (guests && guests > 1) || maxPrice || checkIn);
+    const { sort: _sort, ...filters } = this.filter();
+    return Object.values(filters).some((value) => value !== undefined);
   });
 
-  protected readonly sortOptions: { value: ApartmentSort; label: string }[] = [
-    { value: 'recommended', label: $localize`:@@list.sortRecommended:Polecane` },
-    { value: 'price-asc', label: $localize`:@@list.sortPriceAsc:Cena: od najniższej` },
-    { value: 'price-desc', label: $localize`:@@list.sortPriceDesc:Cena: od najwyższej` },
-    { value: 'rating', label: $localize`:@@list.sortRating:Najlepiej oceniane` },
-  ];
-
-  protected setCity(city: CityId | undefined): void {
-    this.update({ city });
+  /** Toggles a chip filter: clicking the active value clears it. */
+  protected toggle<K extends 'city' | 'type' | 'status' | 'bedrooms'>(
+    key: K,
+    value: ApartmentFilter[K],
+  ): void {
+    this.update({ [key]: this.filter()[key] === value ? undefined : value });
   }
 
-  protected changeGuests(delta: number): void {
-    const next = Math.min(20, Math.max(1, (this.filter().guests ?? 1) + delta));
-    this.update({ guests: next });
+  protected setOwnership(value: string): void {
+    this.update({ ownership: OWNERSHIP_TYPES.find((type) => type === value) });
   }
 
-  protected previewPrice(value: string): void {
-    this.draftPrice.set(Number(value));
+  protected setPrice(key: 'minPrice' | 'maxPrice', value: string): void {
+    this.update({ [key]: Number(value) || undefined });
   }
 
-  /** Commits on `change` (slider released) so a remote data source is not queried on every pixel. */
-  protected commitPrice(value: string): void {
-    const price = Number(value);
-    this.draftPrice.set(null);
-    this.update({ maxPrice: price >= this.sliderMax() ? undefined : price });
+  protected setSort(value: string): void {
+    this.update({ sort: APARTMENT_SORTS.find((sort) => sort === value) ?? 'recommended' });
   }
 
-  protected setSort(sort: string): void {
-    this.update({ sort: sort as ApartmentSort });
-  }
-
-  protected clearDates(): void {
-    this.update({ checkIn: undefined, checkOut: undefined });
+  protected showMore(): void {
+    this.loadMore$.next();
   }
 
   protected reset(): void {
@@ -88,9 +120,13 @@ export class ApartmentListComponent {
   }
 
   private update(change: Partial<ApartmentFilter>): void {
+    const next = { ...this.filter(), ...change };
+    if (next.minPrice && next.maxPrice && next.maxPrice < next.minPrice) {
+      next[change.minPrice !== undefined ? 'maxPrice' : 'minPrice'] = undefined;
+    }
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: toListQueryParams({ ...this.filter(), ...change }),
+      queryParams: toListQueryParams(next),
       replaceUrl: true,
     });
   }

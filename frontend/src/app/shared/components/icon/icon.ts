@@ -25,7 +25,10 @@ export type IconName =
   | 'close'
   | 'menu'
   | 'minus'
-  | 'plus';
+  | 'plus'
+  | 'building'
+  | 'key'
+  | 'trending';
 
 @Component({
   selector: 'app-icon',
@@ -144,6 +147,18 @@ export type IconName =
         }
         @case ('plus') {
           <path d="M12 5v14M5 12h14" />
+        }
+        @case ('building') {
+          <rect x="4" y="2" width="16" height="20" rx="2" />
+          <path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01" />
+        }
+        @case ('key') {
+          <circle cx="7.5" cy="15.5" r="5.5" />
+          <path d="m11.5 11.5 9-9M16 7l3 3M18.5 4.5l2 2" />
+        }
+        @case ('trending') {
+          <path d="m22 7-8.5 8.5-5-5L2 17" />
+          <path d="M16 7h6v6" />
         }
       }
     </svg>

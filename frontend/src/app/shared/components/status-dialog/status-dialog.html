@@ -1,3 +1,4 @@
+@let v = view();
 <dialog
   #dialog
   class="m-auto w-[min(92vw,26rem)] rounded-2xl bg-white p-0 text-ink shadow-2xl backdrop:bg-jungle-900/50 backdrop:backdrop-blur-sm"
@@ -5,15 +6,13 @@
   (cancel)="onCancel($event)"
 >
   <div class="flex flex-col items-center px-6 py-8 text-center">
-    @switch (state()) {
+    @switch (v.state) {
       @case ('loading') {
         <span
           class="size-12 animate-spin rounded-full border-4 border-sand-200 border-t-coral-500"
           role="progressbar"
         ></span>
-        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.loadingTitle">
-          Wysyłamy zapytanie…
-        </p>
+        <p class="mt-5 font-serif text-xl font-semibold">{{ v.loadingTitle }}</p>
         <p class="mt-2 text-sm text-muted" i18n="@@dialog.loadingText">
           Przy pierwszym połączeniu serwer może potrzebować kilkudziesięciu sekund na wybudzenie.
         </p>
@@ -24,12 +23,10 @@
         >
           <app-icon name="check" [size]="26" />
         </span>
-        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.successTitle">
-          Dziękujemy!
-        </p>
-        <p class="mt-2 text-sm text-muted" i18n="@@dialog.successText">
-          Zapytanie dotarło. Odpowiemy w ciągu 24 godzin na podany e-mail lub WhatsApp.
-        </p>
+        <p class="mt-5 font-serif text-xl font-semibold">{{ v.successTitle }}</p>
+        @if (v.successText) {
+          <p class="mt-2 text-sm text-muted">{{ v.successText }}</p>
+        }
       }
       @case ('error') {
         <span
@@ -37,12 +34,10 @@
         >
           <app-icon name="close" [size]="26" />
         </span>
-        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.errorTitle">
-          Nie udało się wysłać
-        </p>
+        <p class="mt-5 font-serif text-xl font-semibold">{{ v.errorTitle }}</p>
         <p class="mt-2 text-sm text-muted">
-          @if (errorDetail()) {
-            {{ errorDetail() }}
+          @if (v.errorDetail) {
+            {{ v.errorDetail }}
           } @else {
             <ng-container i18n="@@dialog.errorText"
               >Spróbuj ponownie za chwilę albo napisz do nas na WhatsApp.</ng-container
@@ -51,10 +46,24 @@
         </p>
       }
     }
-    @if (state() === 'success' || state() === 'error') {
-      <button type="button" class="btn-primary mt-6" (click)="closed.emit()" i18n="@@dialog.close">
-        Zamknij
-      </button>
+    @if (v.state === 'success' || v.state === 'error') {
+      <div class="mt-6 flex gap-3">
+        @if (v.retryable) {
+          <button type="button" class="btn-primary" (click)="reload()" i18n="@@dialog.reload">
+            Odśwież stronę
+          </button>
+        }
+        <button
+          type="button"
+          [class]="
+            v.retryable
+              ? 'rounded-full px-5 py-2.5 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10'
+              : 'btn-primary'
+          "
+          (click)="closed.emit()"
+          i18n="@@dialog.close"
+        >Zamknij</button>
+      </div>
     }
   </div>
 </dialog>

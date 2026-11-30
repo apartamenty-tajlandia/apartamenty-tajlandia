@@ -1,0 +1,31 @@
+<section class="container-page flex justify-center py-20">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    class="card w-full max-w-sm space-y-4 p-6"
+  >
+    <div class="flex items-center gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+        ><app-icon name="lock" [size]="20"
+      /></span>
+      <h1 class="text-2xl font-semibold" i18n="@@admin.loginTitle">Panel administracyjny</h1>
+    </div>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.password">Hasło</span>
+      <input
+        type="password"
+        formControlName="password"
+        autocomplete="current-password"
+        class="field"
+      />
+    </label>
+    @if (form.controls.password.invalid && form.controls.password.touched) {
+      <p class="field-error" i18n="@@admin.passwordRequired">Podaj hasło.</p>
+    }
+    <button type="submit" class="btn-primary w-full" [disabled]="sending()" i18n="@@admin.login">
+      Zaloguj
+    </button>
+  </form>
+</section>

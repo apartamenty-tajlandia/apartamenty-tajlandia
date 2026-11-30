@@ -1,7 +1,25 @@
 import { createApp } from './app.js';
+import { loadConfig } from './config.js';
+import { connectMongo } from './db/mongo.js';
+import { createServices } from './services.js';
 
-const port = Number(process.env.PORT) || 3000;
+const config = loadConfig();
+const { client, db } = await connectMongo(config.mongoUri, config.mongoDbName);
+const services = createServices(db, config);
 
-createApp().listen(port, () => {
-  console.log(`API Apartamenty Tajlandia nasłuchuje na porcie ${port}`);
+if (!services.auth.enabled) {
+  console.warn('Panel admina wyłączony: ustaw ADMIN_PASSWORD i ADMIN_TOKEN_SECRET.');
+}
+if (!services.notifier.channels.length) {
+  console.warn('Powiadomienia wyłączone: ustaw SMTP_* + NOTIFY_EMAIL lub CALLMEBOT_*.');
+}
+
+const server = createApp(services).listen(config.port, () => {
+  console.log(`API Apartamenty Tajlandia nasłuchuje na porcie ${config.port}`);
 });
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    server.close(() => client.close().finally(() => process.exit(0)));
+  });
+}

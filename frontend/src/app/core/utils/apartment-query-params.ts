@@ -1,26 +1,34 @@
 import { Params } from '@angular/router';
-import { ApartmentFilter, ApartmentSort, CityId } from '../models/apartment.model';
-import { isIsoDate } from './date.utils';
+import {
+  APARTMENT_SORTS,
+  ApartmentFilter,
+  CityId,
+  LISTING_STATUSES,
+  OWNERSHIP_TYPES,
+  PROPERTY_TYPES,
+} from '../models/apartment.model';
 
-/** Polish query-param names keep shared links readable: /apartamenty?miasto=krabi&goscie=2 */
+/** Polish query-param names keep shared links readable: /apartamenty?miasto=krabi&typ=villa */
 const PARAM = {
   city: 'miasto',
-  guests: 'goscie',
-  maxPrice: 'cena',
-  checkIn: 'od',
-  checkOut: 'do',
+  type: 'typ',
+  ownership: 'wlasnosc',
+  status: 'status',
+  minPrice: 'cena-od',
+  maxPrice: 'cena-do',
+  bedrooms: 'sypialnie',
   sort: 'sort',
 } as const;
-
-const SORTS: readonly ApartmentSort[] = ['recommended', 'price-asc', 'price-desc', 'rating'];
 
 export function toListQueryParams(filter: ApartmentFilter): Params {
   return {
     [PARAM.city]: filter.city ?? null,
-    [PARAM.guests]: filter.guests && filter.guests > 1 ? filter.guests : null,
+    [PARAM.type]: filter.type ?? null,
+    [PARAM.ownership]: filter.ownership ?? null,
+    [PARAM.status]: filter.status ?? null,
+    [PARAM.minPrice]: filter.minPrice ?? null,
     [PARAM.maxPrice]: filter.maxPrice ?? null,
-    [PARAM.checkIn]: filter.checkIn ?? null,
-    [PARAM.checkOut]: filter.checkOut ?? null,
+    [PARAM.bedrooms]: filter.bedrooms ?? null,
     [PARAM.sort]: filter.sort && filter.sort !== 'recommended' ? filter.sort : null,
   };
 }
@@ -29,31 +37,26 @@ export function fromListQueryParams(
   params: Params,
   isCityId: (value: unknown) => value is CityId,
 ): ApartmentFilter {
-  const guests = Number(params[PARAM.guests]);
-  const maxPrice = Number(params[PARAM.maxPrice]);
-  const checkIn = params[PARAM.checkIn];
-  const checkOut = params[PARAM.checkOut];
-  const sort = params[PARAM.sort];
+  const minPrice = positiveInt(params[PARAM.minPrice]);
+  const maxPrice = positiveInt(params[PARAM.maxPrice]);
+  const bedrooms = positiveInt(params[PARAM.bedrooms]);
   return {
     city: isCityId(params[PARAM.city]) ? params[PARAM.city] : undefined,
-    guests: Number.isInteger(guests) && guests > 0 && guests <= 20 ? guests : undefined,
-    maxPrice: Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : undefined,
-    checkIn: isIsoDate(checkIn) ? checkIn : undefined,
-    checkOut:
-      isIsoDate(checkOut) && isIsoDate(checkIn) && checkOut > checkIn ? checkOut : undefined,
-    sort: SORTS.includes(sort) ? sort : 'recommended',
+    type: oneOf(PROPERTY_TYPES, params[PARAM.type]),
+    ownership: oneOf(OWNERSHIP_TYPES, params[PARAM.ownership]),
+    status: oneOf(LISTING_STATUSES, params[PARAM.status]),
+    minPrice,
+    maxPrice: maxPrice && (!minPrice || maxPrice >= minPrice) ? maxPrice : undefined,
+    bedrooms: bedrooms && bedrooms <= 10 ? bedrooms : undefined,
+    sort: oneOf(APARTMENT_SORTS, params[PARAM.sort]) ?? 'recommended',
   };
 }
 
-/** Dates and guests travel from the list to the detail page so the inquiry form is prefilled. */
-export function toStayQueryParams(filter: ApartmentFilter): Record<string, string | number> {
-  const params: Record<string, string | number> = {};
-  if (filter.checkIn && filter.checkOut) {
-    params[PARAM.checkIn] = filter.checkIn;
-    params[PARAM.checkOut] = filter.checkOut;
-  }
-  if (filter.guests) {
-    params[PARAM.guests] = filter.guests;
-  }
-  return params;
+function positiveInt(value: unknown): number | undefined {
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 ? number : undefined;
+}
+
+function oneOf<T extends string>(allowed: readonly T[], value: unknown): T | undefined {
+  return allowed.includes(value as T) ? (value as T) : undefined;
 }

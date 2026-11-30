@@ -9,6 +9,7 @@ import { IconComponent } from './components/icon/icon';
 import { InquiryFormComponent } from './components/inquiry-form/inquiry-form';
 import { StatusDialogComponent } from './components/status-dialog/status-dialog';
 import { LocalizePipe } from './pipes/localize-pipe';
+import { PricePipe } from './pipes/price-pipe';
 
 const DECLARATIONS = [
   ApartmentCardComponent,
@@ -18,6 +19,7 @@ const DECLARATIONS = [
   InquiryFormComponent,
   StatusDialogComponent,
   LocalizePipe,
+  PricePipe,
 ];
 
 @NgModule({

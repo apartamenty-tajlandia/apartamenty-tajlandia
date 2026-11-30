@@ -5,12 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist/web/browser",
   "redirects": [
-    { "source": "/", "destination": "/pl/", "permanent": false },
-    { "source": "/pl", "destination": "/pl/", "permanent": true },
-    { "source": "/en", "destination": "/en/", "permanent": true }
+    { "source": "/:locale(pl|en|ru|de|zh)", "destination": "/:locale/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/pl/:path*", "destination": "/pl/index.html" },
-    { "source": "/en/:path*", "destination": "/en/index.html" }
+    { "source": "/:locale(pl|en|ru|de|zh)/:path*", "destination": "/:locale/index.html" }
   ]
 }

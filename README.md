@@ -1,95 +1,103 @@
 # Apartamenty Tajlandia
 
-Strona z ofertą apartamentów i willi w Tajlandii (Phuket, Krabi, Koh Samui, Bangkok, Chiang Mai). Wersja 1: przykładowe dane, formularz zapytania wysyłany do prostego API.
+Strona ze sprzedażą nieruchomości w Tajlandii dla cudzoziemców: apartamenty (condo), wille, domy i działki w Phuket, Krabi, Koh Samui, Bangkoku i Chiang Mai. Ceny w USD, 5 języków (PL, EN, RU, DE, ZH), panel administracyjny, zapytania o oferty z powiadomieniem e-mail i WhatsApp.
 
 | Katalog | Co to jest | Hosting |
 |---|---|---|
-| `frontend/` | Frontend: Angular 22 (moduły NgModule, routing, lazy loading), Tailwind CSS 4, tłumaczenia PL/EN przez Angular i18n | Vercel lub Cloudflare Pages |
-| `backend/` | Backend: Node.js + Express 5, przyjmuje zapytania z formularzy | Render (plan darmowy) |
+| `frontend/` | Angular 22 (moduły NgModule, routing, lazy loading), Tailwind CSS 4, tłumaczenia przez Angular i18n | Vercel lub Cloudflare Pages |
+| `backend/` | Node.js + Express 5, MongoDB (Atlas) | Render (plan darmowy) |
 
 ## Wymagania
 
-- Node.js 22 (minimum 20.19) i npm
+- Node.js 22.9 lub nowszy i npm
+- Baza MongoDB (np. darmowy klaster MongoDB Atlas)
 
 ## Uruchomienie lokalne
 
-W dwóch terminalach:
+1. Skopiuj `backend/.env.example` do `backend/.env` i uzupełnij co najmniej `MONGODB_URI`, `ADMIN_PASSWORD` i `ADMIN_TOKEN_SECRET`. Plik `.env` nie trafia do git.
+2. Załaduj przykładowe oferty (jednorazowo; nie nadpisuje istniejących): `cd backend && npm run seed`.
+3. W dwóch terminalach:
 
 ```bash
-# 1. API (http://localhost:3000)
+# API (http://localhost:3000)
 cd backend
-npm install
 npm run dev
 
-# 2. Frontend (http://localhost:4200)
+# Frontend (http://localhost:4200)
 cd frontend
-npm install
 npm start
 ```
 
 Skrót: w obu katalogach `./go` instaluje zależności (jeśli ich brakuje) i uruchamia serwer.
 
-Wersję angielską uruchomisz osobno: `npm run start:en` (http://localhost:4201). W trybie deweloperskim przełącznik PL/EN prowadzi do adresów `/pl/...` i `/en/...`, które działają dopiero w wersji zbudowanej (patrz niżej).
+Inne języki uruchomisz osobno: `npm run start:en` (port 4201), `start:ru` (4202), `start:de` (4203), `start:zh` (4204). W trybie deweloperskim przełącznik języka prowadzi do adresów `/en/...` itd., które działają dopiero w wersji zbudowanej.
 
-Testy: `npm test` w katalogu `backend/` oraz w `frontend/`.
+Testy: `npm test` w `backend/` (uruchamia MongoDB w pamięci) oraz w `frontend/`.
 
 ## Strony
 
-- `/`: strona główna (wyszukiwarka, wyróżnione apartamenty, kierunki)
-- `/apartamenty`: lista z filtrem (miasto, liczba osób, cena, termin) i sortowaniem; filtry są zapisywane w adresie, np. `/apartamenty?miasto=krabi&goscie=2`
-- `/apartamenty/:slug`: galeria, opis, udogodnienia, mapa, kalendarz dostępności, formularz zapytania z wyliczeniem ceny
+- `/`: strona główna (wyszukiwarka: miasto, typ, budżet; wyróżnione oferty; lokalizacje)
+- `/apartamenty`: lista z filtrami (miasto, typ, forma własności, stan budowy, budżet, sypialnie) i sortowaniem (polecane, cena, najnowsze, zwrot z najmu); filtry są w adresie, np. `/apartamenty?miasto=phuket&typ=villa&cena-do=1000000`
+- `/apartamenty/:slug`: galeria, opis, szczegóły (deweloper, inwestycja, piętro, rok, cena za m²), forma własności z wyjaśnieniem dla cudzoziemca, zwrot z inwestycji (gwarancja dewelopera, szacowany zwrot z najmu), udogodnienia, mapa, formularz zapytania (informacje, oglądanie, prezentacja wideo)
 - `/kontakt`: WhatsApp, e-mail, formularz kontaktowy
+- `/admin`: panel (logowanie hasłem; oferty: dodawanie, edycja, usuwanie, teksty w 5 językach; zapytania: statusy nowe, odpowiedziane, archiwum)
 
 ## Struktura frontendu (`frontend/src/app`)
 
-- `core/`: modele, konfiguracja (`config/site.config.ts`: e-mail, WhatsApp), serwisy, warstwa danych
-  - `data/apartment-repository.ts`: kontrakt dostępu do danych używany przez wszystkie strony
-  - `data/static-apartment-repository.ts` + `data/sample-data.ts`: obecna implementacja na przykładowych danych
-- `shared/`: wspólne komponenty (nagłówek, stopka, karta apartamentu, formularz zapytania, okno statusu)
-- `features/`: moduły stron ładowane leniwie (`home`, `apartments`, `contact`, `not-found`)
+- `core/`: modele, konfiguracja (`config/site.config.ts`: e-mail, WhatsApp, waluta), serwisy, interceptory, warstwa danych
+  - `data/apartment-repository.ts`: kontrakt dostępu do danych, implementacja `data/http-apartment-repository.ts`
+  - `services/request-dialog.service.ts` + `interceptors/request-dialog.interceptor.ts`: jedno okno statusu dla każdego żądania do backendu (wczytywanie, sukces, błąd)
+  - `i18n/listing-labels.ts`: etykiety typów, form własności, statusów, udogodnień i sortowania
+- `shared/`: wspólne komponenty (nagłówek, stopka, karta oferty, formularz zapytania, okno statusu), pipe `price` (USD) i `loc` (tekst w bieżącym języku)
+- `features/`: moduły stron ładowane leniwie (`home`, `apartments`, `contact`, `admin`, `not-found`)
 
-**Podpięcie Supabase:** napisz klasę `SupabaseApartmentRepository extends ApartmentRepository` i podmień provider w `core/core-module.ts`. Komponenty się nie zmieniają. Filtrowanie, sortowanie i liczenie apartamentów w miastach powinno odbywać się w bazie (indeksy na `city`, `max_guests`, `price_per_night`), a nie w przeglądarce.
+## Tłumaczenia
 
-## Tłumaczenia (PL/EN)
-
-- Teksty w szablonach mają atrybut `i18n="@@id"`, teksty w kodzie TypeScript używają `$localize`.
-- Język źródłowy: polski. Tłumaczenie angielskie: `frontend/src/locale/messages.en.json`.
-- Po dodaniu nowych tekstów: `npm run i18n:extract` (tworzy `src/locale/messages.pl.json`), dopisz brakujące klucze do `messages.en.json`. Build kończy się błędem, jeśli brakuje tłumaczenia.
-- Treści z danych (opisy apartamentów, nazwy miast) mają pola `{ pl, en }` i są wybierane przez pipe `loc`.
+- Teksty w szablonach mają atrybut `i18n="@@id"`, teksty w TypeScript używają `$localize`. Język źródłowy: polski.
+- Po dodaniu tekstów: `npm run i18n:extract` (tworzy `src/locale/messages.pl.json`), dopisz klucze do `messages.en.json`, `messages.ru.json`, `messages.de.json`, `messages.zh.json`. Build kończy się błędem, jeśli brakuje tłumaczenia.
+- Treści ofert (krótki opis, opis) wpisuje się w panelu w 5 językach. Polski i angielski są wymagane; brakujący język strona pokazuje po angielsku.
 
 ## API (`backend/`)
 
-- `GET /api/health`: sprawdzenie stanu
-- `POST /api/inquiries`: zapytanie o rezerwację (`type: "booking"`) lub kontakt (`type: "contact"`)
+Publiczne:
 
-Zabezpieczenia: walidacja danych (zod), limit 120 żądań/min na IP oraz 5 zapytań na 10 min na IP, blokada ponownego wysłania tego samego zapytania przez 2 minuty, pole-pułapka na boty, limit rozmiaru żądania 10 kB, nagłówki `helmet`, CORS tylko dla dozwolonych domen.
+- `GET /api/health`
+- `GET /api/apartments?city=&type=&ownership=&status=&minPrice=&maxPrice=&bedrooms=&sort=&page=&limit=`
+- `GET /api/apartments/featured`, `GET /api/apartments/:slug`, `GET /api/cities`
+- `POST /api/inquiries`: zapytanie o ofertę (`type: "offer"`) lub kontakt (`type: "contact"`)
 
-Na razie zapytanie jest tylko zapisywane w logu serwera (`src/store/log-inquiry-store.js`). Później wystarczy podmienić magazyn na zapis w Supabase z tą samą metodą `save()`.
+Panel (`/api/admin`, token z `POST /api/admin/login`): oferty (lista, odczyt, dodanie, edycja z kontrolą wersji, usunięcie), miasta, zapytania (lista, zmiana statusu).
 
-Zmienne środowiskowe:
+Wydajność: każde zapytanie listy korzysta z indeksu (test sprawdza, że nie ma pełnego skanu kolekcji), liczba ofert w miastach jest trzymana jako agregat aktualizowany przy zapisie, zapytania mają limit czasu.
 
-| Zmienna | Opis | Domyślnie |
-|---|---|---|
-| `PORT` | port serwera | `3000` |
-| `CORS_ORIGINS` | dozwolone adresy frontendu, rozdzielone przecinkami | `http://localhost:4200,http://localhost:4201` |
+Zabezpieczenia: walidacja danych (zod), limity żądań na IP (ogólny, formularze 5 na 10 min, logowanie 5 prób na 15 min), blokada ponownego wysłania tego samego zapytania, pole-pułapka na boty, limity rozmiaru żądań, nagłówki `helmet`, CORS tylko dla dozwolonych domen, token panelu podpisany HMAC (8 h).
+
+Zmienne środowiskowe: patrz `backend/.env.example`. Powiadomienia są opcjonalne: e-mail działa po ustawieniu `SMTP_*` i `NOTIFY_EMAIL`, WhatsApp po ustawieniu `CALLMEBOT_PHONE` i `CALLMEBOT_APIKEY`.
 
 ## Wdrożenie
 
+### Baza na MongoDB Atlas
+
+1. Na [mongodb.com/atlas](https://www.mongodb.com/atlas) utwórz darmowy klaster (M0).
+2. **Database Access**: dodaj użytkownika z hasłem. **Network Access**: dodaj `0.0.0.0/0` (Render nie ma stałego adresu IP).
+3. **Connect > Drivers**: skopiuj adres `mongodb+srv://...` do `MONGODB_URI`.
+4. Lokalnie z ustawionym `MONGODB_URI` uruchom `npm run seed` w `backend/`, żeby dodać przykładowe oferty (opcjonalnie).
+
 ### Backend na Render
 
-1. Na [render.com](https://render.com) zaloguj się kontem GitHub, wybierz **New > Blueprint** i wskaż to repozytorium. Plik `render.yaml` skonfiguruje usługę (katalog `backend/`, plan darmowy, health check).
-2. W zmiennej `CORS_ORIGINS` wpisz adres frontendu (np. `https://apartamenty-tajlandia.vercel.app`).
+1. Na [render.com](https://render.com) wybierz **New > Blueprint** i wskaż repozytorium. `render.yaml` skonfiguruje usługę (katalog `backend/`, plan darmowy, health check, losowy `ADMIN_TOKEN_SECRET`).
+2. W panelu Render uzupełnij `MONGODB_URI`, `ADMIN_PASSWORD` oraz (opcjonalnie) zmienne powiadomień.
 3. Adres API (np. `https://apartamenty-tajlandia-api.onrender.com`) wpisz w `frontend/src/environments/environment.ts` (`apiUrl`), jeśli różni się od obecnego.
 
-Darmowy plan usypia serwis po bezczynności; pierwsze zapytanie może trwać do ok. minuty. Formularz pokazuje wtedy okno z informacją o oczekiwaniu.
+Darmowy plan usypia serwis po bezczynności; pierwsze żądanie może trwać do ok. minuty. Strona pokazuje wtedy okno z informacją o oczekiwaniu.
 
 ### Frontend na Vercel
 
 1. Na [vercel.com](https://vercel.com) zaimportuj repozytorium i ustaw **Root Directory** na `frontend`.
-2. Nic więcej nie trzeba: `frontend/vercel.json` ustawia komendę budowania, katalog wynikowy oraz przekierowania (`/` → `/pl/`, obsługa odświeżania podstron dla `/pl/*` i `/en/*`).
+2. `frontend/vercel.json` ustawia komendę budowania, katalog wynikowy i obsługę odświeżania podstron dla `/pl/*`, `/en/*`, `/ru/*`, `/de/*`, `/zh/*`. Adres `/` wybiera język przeglądarki (domyślnie angielski).
 
 ### Frontend na Cloudflare Pages (alternatywa)
 
-Root directory: `frontend`, build command: `npm run build`, output directory: `dist/web/browser`. Plik `_redirects` jest generowany automatycznie podczas budowania.
+Root directory: `frontend`, build command: `npm run build`, output directory: `dist/web/browser`. Plik `_redirects` jest generowany automatycznie.
 
-Build produkcyjny (`npm run build` w `frontend/`) tworzy dwie wersje: `dist/web/browser/pl/` i `dist/web/browser/en/`.
+Build produkcyjny (`npm run build` w `frontend/`) tworzy pięć wersji w `dist/web/browser/{pl,en,ru,de,zh}/`.

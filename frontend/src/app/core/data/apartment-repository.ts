@@ -2,21 +2,22 @@ import { Observable } from 'rxjs';
 import {
   Apartment,
   ApartmentFilter,
+  ApartmentSummary,
   CityId,
   CitySummary,
-  PriceBounds,
+  Page,
 } from '../models/apartment.model';
 
 /**
  * Data access contract used by every page. Swap the provider in `CoreModule`
- * (e.g. for a Supabase implementation) without touching components.
- * Implementations must filter, sort and aggregate on the server side.
+ * without touching components. Implementations must filter, sort, paginate
+ * and aggregate on the server side.
  */
 export abstract class ApartmentRepository {
-  abstract search(filter: ApartmentFilter): Observable<Apartment[]>;
-  abstract getFeatured(limit: number): Observable<Apartment[]>;
+  abstract search(filter: ApartmentFilter, page: number): Observable<Page<ApartmentSummary>>;
+  abstract getFeatured(limit: number): Observable<ApartmentSummary[]>;
+  /** Emits `undefined` when no published listing has this slug. */
   abstract getBySlug(slug: string): Observable<Apartment | undefined>;
   abstract getCitySummaries(): Observable<CitySummary[]>;
-  abstract getPriceBounds(): Observable<PriceBounds>;
   abstract isCityId(value: unknown): value is CityId;
 }

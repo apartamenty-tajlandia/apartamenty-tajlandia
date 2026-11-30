@@ -1,0 +1,264 @@
+<div class="flex items-center justify-between gap-3">
+  <h2 class="text-2xl font-semibold">
+    @if (loaded(); as apartment) {
+      <span i18n="@@admin.editTitle">Edycja: {{ apartment.title }}</span>
+    } @else if (id()) {
+      <span class="text-muted" i18n="@@admin.loading">Wczytywanie…</span>
+    } @else {
+      <span i18n="@@admin.newTitle">Nowa oferta</span>
+    }
+  </h2>
+  <a
+    routerLink="/admin/apartamenty"
+    class="rounded-full px-4 py-2 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+    i18n="@@admin.back"
+    >Wróć do listy</a
+  >
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate class="mt-6 space-y-6">
+  <fieldset class="card grid gap-4 p-5 sm:grid-cols-2">
+    <legend class="sr-only" i18n="@@admin.sectionBasics">Podstawowe dane</legend>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldTitle">Tytuł</span>
+      <input formControlName="title" class="field" />
+      @if (showError('title')) {
+        <p class="field-error" i18n="@@admin.errorTitle">Podaj tytuł (2–120 znaków).</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldSlug">Adres strony (slug)</span>
+      <input formControlName="slug" class="field font-mono text-sm" />
+      @if (showError('slug')) {
+        <p class="field-error" i18n="@@admin.errorSlug">
+          Tylko małe litery, cyfry i myślniki (do 80 znaków).
+        </p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@list.city">Miasto</span>
+      <select formControlName="city" class="field">
+        <option value="" disabled i18n="@@admin.choose">Wybierz…</option>
+        @for (city of cities(); track city.id) {
+          <option [value]="city.id">{{ city.name }}</option>
+        }
+      </select>
+      @if (showError('city')) {
+        <p class="field-error" i18n="@@admin.errorRequired">To pole jest wymagane.</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldDistrict">Dzielnica / plaża</span>
+      <input formControlName="district" class="field" />
+      @if (showError('district')) {
+        <p class="field-error" i18n="@@admin.errorRequired">To pole jest wymagane.</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@list.type">Typ nieruchomości</span>
+      <select formControlName="propertyType" class="field">
+        @for (type of propertyTypes; track type) {
+          <option [value]="type">{{ typeLabels[type] }}</option>
+        }
+      </select>
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@list.ownership">Forma własności</span>
+      <select formControlName="ownership" class="field">
+        @for (type of ownershipTypes; track type) {
+          <option [value]="type">{{ ownershipLabels[type] }}</option>
+        }
+      </select>
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@list.status">Stan budowy</span>
+      <select formControlName="status" class="field">
+        @for (status of statuses; track status) {
+          <option [value]="status">{{ statusLabels[status] }}</option>
+        }
+      </select>
+    </label>
+    @if (form.controls.status.value === 'off-plan') {
+      <label class="block">
+        <span class="field-label" i18n="@@admin.fieldCompletion">Planowane oddanie</span>
+        <input type="month" formControlName="completionDate" class="field" />
+        @if (form.hasError('completionRequired') && (submitted() || form.controls.completionDate.touched)) {
+          <p class="field-error" i18n="@@admin.errorCompletion">
+            Podaj miesiąc oddania inwestycji w budowie.
+          </p>
+        }
+      </label>
+    }
+    <label class="block">
+      <span class="field-label" i18n="@@detail.developer">Deweloper</span>
+      <input formControlName="developer" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@detail.project">Inwestycja</span>
+      <input formControlName="project" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@detail.floor">Piętro</span>
+      <input type="number" formControlName="floor" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@detail.yearBuilt">Rok budowy</span>
+      <input type="number" formControlName="yearBuilt" class="field" />
+    </label>
+  </fieldset>
+
+  <fieldset class="card p-5">
+    <legend class="sr-only" i18n="@@admin.sectionTexts">Opisy</legend>
+    <div class="flex flex-wrap gap-2" role="tablist">
+      @for (locale of locales; track locale) {
+        <button
+          type="button"
+          role="tab"
+          class="rounded-full px-3 py-1.5 text-sm font-medium transition"
+          [class]="
+            activeLocale() === locale
+              ? 'bg-lagoon-500 text-white'
+              : localeInvalid(locale)
+                ? 'bg-coral-500/10 text-coral-600'
+                : 'bg-sand-100 hover:bg-sand-200'
+          "
+          [attr.aria-selected]="activeLocale() === locale"
+          (click)="activeLocale.set(locale)"
+        >
+          {{ localeNames[locale] }}{{ requiredLocales.includes(locale) ? ' *' : '' }}
+        </button>
+      }
+    </div>
+    <p class="mt-2 text-xs text-muted" i18n="@@admin.textsHint">
+      Polski i angielski są wymagane. Gdy brakuje innego języka, strona pokaże tekst angielski.
+    </p>
+    @for (locale of locales; track locale) {
+      @if (activeLocale() === locale) {
+        <div [formGroup]="form.controls.texts.controls[locale]" class="mt-4 space-y-4" role="tabpanel">
+          <label class="block">
+            <span class="field-label" i18n="@@admin.fieldHeadline">Krótki opis (na karcie oferty)</span>
+            <input formControlName="headline" class="field" [attr.lang]="locale" />
+          </label>
+          <label class="block">
+            <span class="field-label" i18n="@@admin.fieldDescription"
+              >Opis (akapity oddziel pustą linią)</span
+            >
+            <textarea
+              formControlName="description"
+              rows="8"
+              class="field"
+              [attr.lang]="locale"
+            ></textarea>
+          </label>
+          @if (localeInvalid(locale)) {
+            <p class="field-error" i18n="@@admin.errorTexts">
+              Uzupełnij krótki opis i opis w tym języku.
+            </p>
+          }
+        </div>
+      }
+    }
+  </fieldset>
+
+  <fieldset class="card grid gap-4 p-5 sm:grid-cols-3">
+    <legend class="sr-only" i18n="@@admin.sectionPrice">Cena i parametry</legend>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldPrice">Cena (USD)</span>
+      <input type="number" formControlName="price" min="1" class="field" />
+      @if (showError('price')) {
+        <p class="field-error" i18n="@@admin.errorPositive">Podaj liczbę większą od zera.</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldArea">Powierzchnia (m²)</span>
+      <input type="number" formControlName="areaM2" min="1" class="field" />
+      @if (showError('areaM2')) {
+        <p class="field-error" i18n="@@admin.errorPositive">Podaj liczbę większą od zera.</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldLandArea">Działka (m², opcjonalnie)</span>
+      <input type="number" formControlName="landAreaM2" min="1" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@list.bedrooms">Sypialnie</span>
+      <input type="number" formControlName="bedrooms" min="0" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldBathrooms">Łazienki</span>
+      <input type="number" formControlName="bathrooms" min="0" class="field" />
+    </label>
+    <span></span>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldGuaranteed">Gwarantowany zwrot (% rocznie)</span>
+      <input type="number" formControlName="guaranteedReturnPct" min="0" max="30" step="0.1" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldGuaranteedYears">Gwarancja na ile lat</span>
+      <input type="number" formControlName="guaranteedReturnYears" min="1" max="30" class="field" />
+      @if (form.hasError('guaranteeYearsRequired') && submitted()) {
+        <p class="field-error" i18n="@@admin.errorGuaranteeYears">
+          Podaj, na ile lat deweloper daje gwarancję.
+        </p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldYield">Szacowany zwrot z najmu (%)</span>
+      <input type="number" formControlName="projectedYieldPct" min="0" max="30" step="0.1" class="field" />
+    </label>
+  </fieldset>
+
+  <fieldset class="card p-5">
+    <legend class="field-label px-1" i18n="@@detail.amenities">Udogodnienia</legend>
+    <div formGroupName="amenities" class="grid gap-2 sm:grid-cols-3">
+      @for (amenity of amenityIds; track amenity) {
+        <label class="flex items-center gap-2 text-sm">
+          <input type="checkbox" [formControlName]="amenity" class="accent-lagoon-500" />
+          {{ amenityLabels[amenity] }}
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="card grid gap-4 p-5 sm:grid-cols-2">
+    <legend class="sr-only" i18n="@@admin.sectionMedia">Zdjęcia i lokalizacja</legend>
+    <label class="block sm:col-span-2">
+      <span class="field-label" i18n="@@admin.fieldImages"
+        >Zdjęcia (adresy https, jeden w linii, maks. 20; pierwsze jest okładką)</span
+      >
+      <textarea formControlName="images" rows="5" class="field font-mono text-xs"></textarea>
+      @if (showError('images')) {
+        <p class="field-error" i18n="@@admin.errorImages">
+          Podaj od 1 do 20 adresów zaczynających się od https://.
+        </p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldLat">Szerokość geograficzna</span>
+      <input type="number" formControlName="lat" step="0.0001" class="field" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldLng">Długość geograficzna</span>
+      <input type="number" formControlName="lng" step="0.0001" class="field" />
+    </label>
+  </fieldset>
+
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-5">
+    <div class="flex flex-wrap gap-6 text-sm">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" formControlName="published" class="accent-lagoon-500" />
+        <span i18n="@@admin.fieldPublished">Opublikowana na stronie</span>
+      </label>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" formControlName="featured" class="accent-lagoon-500" />
+        <span i18n="@@admin.fieldFeatured">Wyróżniona na stronie głównej</span>
+      </label>
+    </div>
+    <button type="submit" class="btn-primary" [disabled]="saving() || (id() && !loaded())">
+      <span i18n="@@admin.save">Zapisz</span>
+    </button>
+  </div>
+  @if (submitted() && form.invalid) {
+    <p class="field-error text-right" i18n="@@admin.errorForm">Popraw zaznaczone pola.</p>
+  }
+</form>

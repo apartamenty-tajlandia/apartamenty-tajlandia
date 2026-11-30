@@ -6,7 +6,7 @@ const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: $localize`:@@title.home:Apartamenty Tajlandia · Apartamenty i wille w Tajlandii`,
+    title: $localize`:@@title.home:Apartamenty Tajlandia · Nieruchomości w Tajlandii dla cudzoziemców`,
     loadChildren: () => import('./features/home/home-module').then((m) => m.HomeModule),
   },
   {
@@ -18,6 +18,10 @@ const routes: Routes = [
     path: 'kontakt',
     title: $localize`:@@title.contact:Kontakt · Apartamenty Tajlandia`,
     loadChildren: () => import('./features/contact/contact-module').then((m) => m.ContactModule),
+  },
+  {
+    path: 'admin',
+    loadChildren: () => import('./features/admin/admin-module').then((m) => m.AdminModule),
   },
   {
     path: '**',

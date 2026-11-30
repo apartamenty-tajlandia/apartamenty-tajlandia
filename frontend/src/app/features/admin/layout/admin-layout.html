@@ -1,0 +1,41 @@
+<section class="container-page pt-8 pb-16">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <p class="eyebrow" i18n="@@admin.eyebrow">Administracja</p>
+      <h1 class="mt-1 text-3xl font-semibold" i18n="@@admin.loginTitle">Panel administracyjny</h1>
+    </div>
+    <button
+      type="button"
+      class="rounded-full px-4 py-2 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+      (click)="logout()"
+      i18n="@@admin.logout"
+    >
+      Wyloguj
+    </button>
+  </div>
+
+  <nav
+    class="mt-6 flex gap-2 border-b border-sand-200 text-sm font-medium"
+    i18n-aria-label="@@admin.sections"
+    aria-label="Sekcje panelu"
+  >
+    <a
+      routerLink="apartamenty"
+      routerLinkActive="!border-coral-500 text-ink"
+      class="-mb-px border-b-2 border-transparent px-3 py-2 text-muted"
+      i18n="@@nav.apartments"
+      >Oferty</a
+    >
+    <a
+      routerLink="zapytania"
+      routerLinkActive="!border-coral-500 text-ink"
+      class="-mb-px border-b-2 border-transparent px-3 py-2 text-muted"
+      i18n="@@admin.inquiries"
+      >Zapytania</a
+    >
+  </nav>
+
+  <div class="mt-6">
+    <router-outlet />
+  </div>
+</section>

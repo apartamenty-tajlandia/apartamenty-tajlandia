@@ -1,17 +1,21 @@
 import { AppLocale } from './apartment.model';
 
-export type InquiryType = 'booking' | 'contact';
+export type InquiryType = 'offer' | 'contact';
+
+export const INQUIRY_INTERESTS = ['info', 'viewing', 'video-call'] as const;
+
+export type InquiryInterest = (typeof INQUIRY_INTERESTS)[number];
 
 export interface InquiryRequest {
   type: InquiryType;
   name: string;
   email: string;
   phone?: string;
+  country?: string;
   message?: string;
   apartmentSlug?: string;
-  checkIn?: string;
-  checkOut?: string;
-  guests?: number;
+  interest?: InquiryInterest;
+  preferredDate?: string;
   locale: AppLocale;
   website?: string;
 }

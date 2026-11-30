@@ -1,0 +1,44 @@
+import { NgModule } from '@angular/core';
+import { RouterModule, Routes } from '@angular/router';
+import { SharedModule } from '../../shared/shared-module';
+import { AdminApiService } from './admin-api.service';
+import { adminGuard } from './admin.guard';
+import { AdminApartmentFormComponent } from './apartments/admin-apartment-form';
+import { AdminApartmentListComponent } from './apartments/admin-apartment-list';
+import { AdminInquiryListComponent } from './inquiries/admin-inquiry-list';
+import { AdminLayoutComponent } from './layout/admin-layout';
+import { AdminLoginComponent } from './login/admin-login';
+import { AdminPagerComponent } from './pager/admin-pager';
+
+const TITLE = $localize`:@@title.admin:Panel · Apartamenty Tajlandia`;
+
+const routes: Routes = [
+  { path: 'logowanie', component: AdminLoginComponent, title: TITLE },
+  {
+    path: '',
+    component: AdminLayoutComponent,
+    canActivate: [adminGuard],
+    title: TITLE,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'apartamenty' },
+      { path: 'apartamenty', component: AdminApartmentListComponent },
+      { path: 'apartamenty/nowy', component: AdminApartmentFormComponent },
+      { path: 'apartamenty/:id', component: AdminApartmentFormComponent },
+      { path: 'zapytania', component: AdminInquiryListComponent },
+    ],
+  },
+];
+
+@NgModule({
+  declarations: [
+    AdminLoginComponent,
+    AdminLayoutComponent,
+    AdminPagerComponent,
+    AdminApartmentListComponent,
+    AdminApartmentFormComponent,
+    AdminInquiryListComponent,
+  ],
+  imports: [SharedModule, RouterModule.forChild(routes)],
+  providers: [AdminApiService],
+})
+export class AdminModule {}

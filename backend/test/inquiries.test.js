@@ -1,52 +1,39 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { createApp } from '../src/app.js';
-
-const silentStore = {
-  saved: [],
-  async save(inquiry) {
-    this.saved.push(inquiry);
-    return { id: `test-${this.saved.length}`, ...inquiry };
-  },
-};
-
-function futureDate(daysAhead) {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() + daysAhead);
-  return date.toISOString().slice(0, 10);
-}
+import { futureDate, startTestServer } from './helpers.js';
 
 describe('POST /api/inquiries', () => {
-  let server;
-  let baseUrl;
+  let api;
+  const notified = [];
 
   before(async () => {
-    server = createApp({ inquiryStore: silentStore }).listen(0);
-    await new Promise((resolve) => server.once('listening', resolve));
-    baseUrl = `http://127.0.0.1:${server.address().port}`;
+    api = await startTestServer({
+      notifier: { channels: ['test'], notifyInquiry: async (inquiry) => notified.push(inquiry) },
+    });
   });
 
-  after(() => server.close());
+  after(() => api.stop());
 
-  const post = (body) =>
-    fetch(`${baseUrl}/api/inquiries`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+  const post = (body) => api.request('/api/inquiries', { method: 'POST', body });
 
-  it('accepts a valid booking inquiry', async () => {
+  it('stores a valid offer inquiry and sends a notification', async () => {
     const res = await post({
-      type: 'booking',
-      name: 'Jan Kowalski',
-      email: 'jan@example.com',
-      apartmentSlug: 'willa-kata-sunset',
-      checkIn: futureDate(10),
-      checkOut: futureDate(15),
-      guests: 2,
+      type: 'offer',
+      name: 'John Smith',
+      email: 'john@example.com',
+      country: 'United Kingdom',
+      apartmentSlug: 'kata-ocean-residence-2br',
+      interest: 'viewing',
+      preferredDate: futureDate(30),
+      locale: 'en',
     });
     assert.equal(res.status, 201);
-    assert.equal((await res.json()).ok, true);
+    const { id } = await res.json();
+    const stored = await api.db.collection('inquiries').findOne({});
+    assert.equal(stored._id.toHexString(), id);
+    assert.equal(stored.status, 'new');
+    assert.equal(stored.country, 'United Kingdom');
+    assert.equal(notified.length, 1);
   });
 
   it('rejects the same inquiry submitted twice', async () => {
@@ -60,17 +47,12 @@ describe('POST /api/inquiries', () => {
     assert.equal((await post(body)).status, 409);
   });
 
-  it('rejects a booking without dates', async () => {
-    const res = await post({
-      type: 'booking',
-      name: 'Jan',
-      email: 'jan2@example.com',
-      apartmentSlug: 'x',
-      guests: 2,
-    });
+  it('rejects an offer inquiry without a listing', async () => {
+    const res = await post({ type: 'offer', name: 'Jan', email: 'jan2@example.com' });
     assert.equal(res.status, 400);
     const json = await res.json();
-    assert.ok(json.fields.includes('checkIn'));
+    assert.ok(json.fields.includes('apartmentSlug'));
+    assert.ok(json.fields.includes('interest'));
   });
 
   it('rejects filled honeypot', async () => {
@@ -89,8 +71,37 @@ describe('POST /api/inquiries', () => {
       type: 'contact',
       name: 'Ewa',
       email: 'ewa@example.com',
-      message: 'Kolejne pytanie o termin.',
+      message: 'Kolejne pytanie o ofertę.',
     });
     assert.equal(res.status, 429);
+  });
+});
+
+describe('POST /api/inquiries for unavailable listings', () => {
+  let api;
+
+  before(async () => {
+    api = await startTestServer();
+    await api.db
+      .collection('apartments')
+      .updateOne({ slug: 'nimman-garden-house' }, { $set: { published: false } });
+  });
+
+  after(() => api.stop());
+
+  const offer = (apartmentSlug, email) =>
+    api.request('/api/inquiries', {
+      method: 'POST',
+      body: { type: 'offer', name: 'Jan Kowalski', email, apartmentSlug, interest: 'info' },
+    });
+
+  it('rejects an unpublished listing', async () => {
+    const res = await offer('nimman-garden-house', 'jan@example.com');
+    assert.equal(res.status, 409);
+    assert.equal((await res.json()).error, 'unavailable');
+  });
+
+  it('rejects an unknown listing', async () => {
+    assert.equal((await offer('nie-istnieje', 'jan3@example.com')).status, 409);
   });
 });

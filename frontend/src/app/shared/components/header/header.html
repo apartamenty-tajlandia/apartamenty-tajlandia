@@ -42,7 +42,7 @@
         routerLinkActive="!border-current"
         class="border-b-2 border-transparent py-1"
         i18n="@@nav.apartments"
-        >Apartamenty</a
+        >Oferty</a
       >
       <a
         routerLink="/kontakt"
@@ -54,27 +54,22 @@
     </nav>
 
     <div class="flex items-center gap-3">
-      <div
-        class="flex rounded-full p-0.5 text-[11px] font-semibold"
-        [class]="overlay() && !menuOpen() ? 'bg-white/15' : 'bg-sand-100'"
-        role="group"
+      <select
+        #language
+        class="cursor-pointer rounded-full border-0 py-1.5 pr-2 pl-3 text-xs font-semibold focus:outline-none"
+        [class]="overlay() && !menuOpen() ? 'bg-white/15 text-white' : 'bg-sand-100 text-ink'"
         i18n-aria-label="@@nav.language"
         aria-label="Język"
+        (change)="switchLocale(language.value)"
       >
         @for (code of locale.supported; track code) {
-          <button
-            type="button"
-            class="rounded-full px-2.5 py-1 uppercase transition"
-            [class]="code === locale.current ? 'bg-coral-500 text-white' : ''"
-            [attr.aria-pressed]="code === locale.current"
-            (click)="switchLocale(code)"
-          >
-            {{ code }}
-          </button>
+          <option [value]="code" [selected]="code === locale.current" class="text-ink">
+            {{ localeNames[code] }}
+          </option>
         }
-      </div>
-      <a routerLink="/apartamenty" class="btn-primary hidden sm:inline-flex" i18n="@@nav.book"
-        >Zarezerwuj</a
+      </select>
+      <a routerLink="/kontakt" class="btn-primary hidden sm:inline-flex" i18n="@@nav.book"
+        >Umów konsultację</a
       >
       <button
         type="button"
@@ -103,7 +98,7 @@
         class="rounded-lg px-2 py-2 hover:bg-sand-100"
         (click)="closeMenu()"
         i18n="@@nav.apartments"
-        >Apartamenty</a
+        >Oferty</a
       >
       <a
         routerLink="/kontakt"

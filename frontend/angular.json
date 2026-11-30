@@ -75,6 +75,21 @@
               "localize": [
                 "en"
               ]
+            },
+            "ru": {
+              "localize": [
+                "ru"
+              ]
+            },
+            "de": {
+              "localize": [
+                "de"
+              ]
+            },
+            "zh": {
+              "localize": [
+                "zh"
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -90,6 +105,15 @@
             },
             "development-en": {
               "buildTarget": "web:build:development,en"
+            },
+            "development-ru": {
+              "buildTarget": "web:build:development,ru"
+            },
+            "development-de": {
+              "buildTarget": "web:build:development,de"
+            },
+            "development-zh": {
+              "buildTarget": "web:build:development,zh"
             }
           },
           "defaultConfiguration": "development"
@@ -115,6 +139,18 @@
           "en": {
             "translation": "src/locale/messages.en.json",
             "subPath": "en"
+          },
+          "ru": {
+            "translation": "src/locale/messages.ru.json",
+            "subPath": "ru"
+          },
+          "de": {
+            "translation": "src/locale/messages.de.json",
+            "subPath": "de"
+          },
+          "zh": {
+            "translation": "src/locale/messages.zh.json",
+            "subPath": "zh"
           }
         }
       }

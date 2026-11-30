@@ -2,8 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { SITE_CONFIG } from '../../../core/config/site.config';
-import { AppLocale } from '../../../core/models/apartment.model';
+import { LOCALE_NAMES, SITE_CONFIG } from '../../../core/config/site.config';
 import { LocaleService } from '../../../core/services/locale.service';
 
 @Component({
@@ -16,6 +15,7 @@ export class HeaderComponent {
   private readonly router = inject(Router);
   protected readonly locale = inject(LocaleService);
   protected readonly siteName = SITE_CONFIG.name;
+  protected readonly localeNames = LOCALE_NAMES;
   protected readonly menuOpen = signal(false);
 
   /** Over the home hero the header is transparent with light text. */
@@ -27,8 +27,9 @@ export class HeaderComponent {
     { initialValue: isHomeUrl(this.router.url) },
   );
 
-  protected switchLocale(locale: AppLocale): void {
-    this.locale.switchTo(locale, this.router.url);
+  protected switchLocale(value: string): void {
+    const locale = this.locale.supported.find((code) => code === value);
+    if (locale) this.locale.switchTo(locale, this.router.url);
   }
 
   protected toggleMenu(): void {
