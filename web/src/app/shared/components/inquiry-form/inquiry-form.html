@@ -1,0 +1,177 @@
+@let apt = apartment();
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-3">
+  @if (apt) {
+    <div class="grid grid-cols-2 overflow-hidden rounded-xl border border-sand-300">
+      <label class="border-r border-sand-300 px-3 py-2">
+        <span class="field-label" i18n="@@inquiry.checkIn">Przyjazd</span>
+        <input
+          type="date"
+          formControlName="checkIn"
+          [min]="today"
+          class="w-full bg-transparent text-sm focus:outline-none"
+        />
+      </label>
+      <label class="px-3 py-2">
+        <span class="field-label" i18n="@@inquiry.checkOut">Wyjazd</span>
+        <input
+          type="date"
+          formControlName="checkOut"
+          [min]="form.controls.checkIn.value || today"
+          class="w-full bg-transparent text-sm focus:outline-none"
+        />
+      </label>
+    </div>
+    <label class="block">
+      <span class="field-label" i18n="@@inquiry.guests">Goście</span>
+      <select formControlName="guests" class="field">
+        @for (count of guestOptions(); track count) {
+          <!-- prettier-ignore -->
+          <option [ngValue]="count" i18n="@@inquiry.guestsOption">{count, plural, =1 {1 osoba} few {{{count}} osoby} other {{{count}} osób}}</option>
+        }
+      </select>
+    </label>
+
+    @if (submitted() || form.controls.checkIn.touched || form.controls.checkOut.touched) {
+      @if (form.hasError('datesRequired')) {
+        <p class="field-error" i18n="@@inquiry.error.datesRequired">
+          Wybierz datę przyjazdu i wyjazdu.
+        </p>
+      } @else if (form.hasError('dateInPast')) {
+        <p class="field-error" i18n="@@inquiry.error.dateInPast">
+          Data przyjazdu nie może być w przeszłości.
+        </p>
+      } @else if (form.hasError('checkoutBeforeCheckin')) {
+        <p class="field-error" i18n="@@inquiry.error.checkoutBeforeCheckin">
+          Wyjazd musi być później niż przyjazd.
+        </p>
+      } @else if (form.hasError('unavailable')) {
+        <p class="field-error" i18n="@@inquiry.error.unavailable">
+          W wybranym terminie apartament jest zajęty. Sprawdź kalendarz.
+        </p>
+      }
+    }
+  }
+
+  <div>
+    <label class="sr-only" for="inquiry-name" i18n="@@inquiry.name">Imię i nazwisko</label>
+    <input
+      id="inquiry-name"
+      formControlName="name"
+      autocomplete="name"
+      class="field"
+      i18n-placeholder="@@inquiry.name"
+      placeholder="Imię i nazwisko"
+    />
+    @if (showError('name')) {
+      <p class="field-error" i18n="@@inquiry.error.name">Podaj imię (min. 2 znaki).</p>
+    }
+  </div>
+  <div>
+    <label class="sr-only" for="inquiry-email">E-mail</label>
+    <input
+      id="inquiry-email"
+      type="email"
+      formControlName="email"
+      autocomplete="email"
+      class="field"
+      placeholder="E-mail"
+    />
+    @if (showError('email')) {
+      <p class="field-error" i18n="@@inquiry.error.email">Podaj poprawny adres e-mail.</p>
+    }
+  </div>
+  <div>
+    <label class="sr-only" for="inquiry-phone" i18n="@@inquiry.phone">Telefon / WhatsApp</label>
+    <input
+      id="inquiry-phone"
+      type="tel"
+      formControlName="phone"
+      autocomplete="tel"
+      class="field"
+      i18n-placeholder="@@inquiry.phone"
+      placeholder="Telefon / WhatsApp"
+    />
+  </div>
+  <div>
+    <label class="sr-only" for="inquiry-message" i18n="@@inquiry.messageLabel">Wiadomość</label>
+    @if (apt) {
+      <textarea
+        id="inquiry-message"
+        formControlName="message"
+        rows="3"
+        class="field resize-none"
+        i18n-placeholder="@@inquiry.messageOptional"
+        placeholder="Wiadomość (opcjonalnie)"
+      ></textarea>
+    } @else {
+      <textarea
+        id="inquiry-message"
+        formControlName="message"
+        rows="5"
+        class="field resize-none"
+        i18n-placeholder="@@inquiry.messageContact"
+        placeholder="W czym możemy pomóc? Napisz, kiedy i gdzie chcesz pojechać."
+      ></textarea>
+    }
+    @if (showError('message')) {
+      <p class="field-error" i18n="@@inquiry.error.message">Napisz kilka słów (min. 10 znaków).</p>
+    }
+  </div>
+
+  <!-- Honeypot, hidden from people and assistive tech. -->
+  <div class="absolute -left-[9999px]" aria-hidden="true">
+    <input tabindex="-1" autocomplete="off" formControlName="website" />
+  </div>
+
+  @if (total(); as price) {
+    <dl class="space-y-1.5 rounded-xl bg-sand-100 px-4 py-3 text-sm">
+      <div class="flex justify-between">
+        <dt>
+          {{ apt!.pricePerNight | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }} ×
+          <ng-container i18n="@@inquiry.nights">{nights(), plural,
+            =1 {1 noc}
+            few {{{nights()}} noce}
+            other {{{nights()}} nocy}
+          }</ng-container>
+        </dt>
+        <dd>{{ price.stay | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</dd>
+      </div>
+      <div class="flex justify-between">
+        <dt i18n="@@inquiry.cleaningFee">Sprzątanie końcowe</dt>
+        <dd>{{ price.cleaning | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</dd>
+      </div>
+      <div class="flex justify-between border-t border-sand-300 pt-1.5 font-semibold">
+        <dt i18n="@@inquiry.total">Razem</dt>
+        <dd>{{ price.total | currency: 'PLN' : 'symbol-narrow' : '1.0-0' }}</dd>
+      </div>
+    </dl>
+  }
+
+  <button
+    type="submit"
+    class="btn-primary w-full py-3"
+    [disabled]="requestState() === 'loading'"
+    i18n="@@inquiry.submit"
+  >
+    Wyślij zapytanie
+  </button>
+  <p class="text-center text-xs text-muted" i18n="@@inquiry.noCharge">
+    Zapytanie nic nie kosztuje. Odpowiemy w ciągu 24 h.
+  </p>
+</form>
+
+<a
+  [href]="whatsappUrl()"
+  target="_blank"
+  rel="noopener"
+  class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-lagoon-500/10 py-2.5 text-sm font-semibold text-lagoon-700 hover:bg-lagoon-500/15"
+>
+  <app-icon name="whatsapp" [size]="16" />
+  <span i18n="@@inquiry.whatsapp">Zapytaj na WhatsAppie</span>
+</a>
+
+<app-status-dialog
+  [state]="requestState()"
+  [errorDetail]="errorDetail()"
+  (closed)="closeDialog()"
+/>

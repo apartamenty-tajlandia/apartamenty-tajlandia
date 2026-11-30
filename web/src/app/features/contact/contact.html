@@ -1,0 +1,66 @@
+<section class="container-page pt-10">
+  <p class="eyebrow" i18n="@@contact.eyebrow">Kontakt</p>
+  <h1 class="mt-2 text-4xl font-semibold" i18n="@@contact.title">
+    Porozmawiajmy o Twoim wyjeździe
+  </h1>
+  <p class="mt-2 max-w-2xl text-muted" i18n="@@contact.subtitle">
+    Masz pytanie o apartament, termin albo okolicę? Napisz, a odpowiemy po polsku w ciągu 24 godzin.
+  </p>
+</section>
+
+<section class="container-page mt-10 grid items-start gap-8 lg:grid-cols-[1fr_1.2fr]">
+  <div class="space-y-4">
+    <a
+      [href]="whatsappUrl"
+      target="_blank"
+      rel="noopener"
+      class="card flex items-center gap-4 p-5 transition hover:-translate-y-0.5"
+    >
+      <span
+        class="flex size-12 items-center justify-center rounded-xl bg-lagoon-500/10 text-lagoon-600"
+        ><app-icon name="whatsapp" [size]="24"
+      /></span>
+      <span>
+        <span class="block font-semibold">WhatsApp</span>
+        <span class="block text-sm text-muted">{{ site.whatsappDisplay }}</span>
+        <span class="block text-xs text-muted" i18n="@@contact.whatsappHint"
+          >Najszybsza odpowiedź, także z Tajlandii</span
+        >
+      </span>
+    </a>
+    <a
+      [href]="'mailto:' + site.email"
+      class="card flex items-center gap-4 p-5 transition hover:-translate-y-0.5"
+    >
+      <span
+        class="flex size-12 items-center justify-center rounded-xl bg-coral-500/10 text-coral-600"
+        ><app-icon name="mail" [size]="24"
+      /></span>
+      <span>
+        <span class="block font-semibold">E-mail</span>
+        <span class="block text-sm text-muted">{{ site.email }}</span>
+        <span class="block text-xs text-muted" i18n="@@contact.emailHint"
+          >Odpowiadamy w ciągu 24 godzin</span
+        >
+      </span>
+    </a>
+    <div class="card flex items-center gap-4 p-5">
+      <span class="flex size-12 items-center justify-center rounded-xl bg-sand-100 text-ink"
+        ><app-icon name="shield" [size]="24"
+      /></span>
+      <span>
+        <span class="block font-semibold" i18n="@@contact.safeTitle">Bez zobowiązań</span>
+        <span class="block text-sm text-muted" i18n="@@contact.safeText"
+          >Zapytanie nic nie kosztuje i niczego nie rezerwuje.</span
+        >
+      </span>
+    </div>
+  </div>
+
+  <div class="card p-6 sm:p-8">
+    <h2 class="text-2xl font-semibold" i18n="@@contact.formTitle">Napisz do nas</h2>
+    <div class="mt-5">
+      <app-inquiry-form />
+    </div>
+  </div>
+</section>

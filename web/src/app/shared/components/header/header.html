@@ -1,0 +1,117 @@
+<header
+  class="z-40 w-full transition-colors"
+  [class]="
+    overlay() && !menuOpen()
+      ? 'absolute inset-x-0 top-0 text-white'
+      : 'sticky top-0 border-b border-sand-200 bg-sand-50/95 text-ink backdrop-blur'
+  "
+>
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a routerLink="/" class="flex items-center gap-2.5" (click)="closeMenu()">
+      <span
+        class="flex size-9 items-center justify-center rounded-full bg-coral-500 text-white shadow-sm"
+      >
+        <app-icon name="sun" [size]="20" />
+      </span>
+      <span class="leading-none">
+        <span class="block font-serif text-lg font-semibold">Apartamenty</span>
+        <span
+          class="block text-[10px] font-semibold tracking-[0.35em] uppercase"
+          [class]="overlay() && !menuOpen() ? 'text-white/80' : 'text-lagoon-600'"
+          i18n="@@brand.country"
+          >Tajlandia</span
+        >
+      </span>
+    </a>
+
+    <nav
+      class="hidden items-center gap-7 text-sm font-medium md:flex"
+      i18n-aria-label="@@nav.label"
+      aria-label="Menu główne"
+    >
+      <a
+        routerLink="/"
+        routerLinkActive="!border-current"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="border-b-2 border-transparent py-1"
+        i18n="@@nav.home"
+        >Strona główna</a
+      >
+      <a
+        routerLink="/apartamenty"
+        routerLinkActive="!border-current"
+        class="border-b-2 border-transparent py-1"
+        i18n="@@nav.apartments"
+        >Apartamenty</a
+      >
+      <a
+        routerLink="/kontakt"
+        routerLinkActive="!border-current"
+        class="border-b-2 border-transparent py-1"
+        i18n="@@nav.contact"
+        >Kontakt</a
+      >
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <div
+        class="flex rounded-full p-0.5 text-[11px] font-semibold"
+        [class]="overlay() && !menuOpen() ? 'bg-white/15' : 'bg-sand-100'"
+        role="group"
+        i18n-aria-label="@@nav.language"
+        aria-label="Język"
+      >
+        @for (code of locale.supported; track code) {
+          <button
+            type="button"
+            class="rounded-full px-2.5 py-1 uppercase transition"
+            [class]="code === locale.current ? 'bg-coral-500 text-white' : ''"
+            [attr.aria-pressed]="code === locale.current"
+            (click)="switchLocale(code)"
+          >
+            {{ code }}
+          </button>
+        }
+      </div>
+      <a routerLink="/apartamenty" class="btn-primary hidden sm:inline-flex" i18n="@@nav.book"
+        >Zarezerwuj</a
+      >
+      <button
+        type="button"
+        class="rounded-full p-2 md:hidden"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        i18n-aria-label="@@nav.toggleMenu"
+        aria-label="Pokaż menu"
+      >
+        <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="22" />
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <nav class="container-page flex flex-col gap-1 pb-4 text-base font-medium md:hidden">
+      <a
+        routerLink="/"
+        class="rounded-lg px-2 py-2 hover:bg-sand-100"
+        (click)="closeMenu()"
+        i18n="@@nav.home"
+        >Strona główna</a
+      >
+      <a
+        routerLink="/apartamenty"
+        class="rounded-lg px-2 py-2 hover:bg-sand-100"
+        (click)="closeMenu()"
+        i18n="@@nav.apartments"
+        >Apartamenty</a
+      >
+      <a
+        routerLink="/kontakt"
+        class="rounded-lg px-2 py-2 hover:bg-sand-100"
+        (click)="closeMenu()"
+        i18n="@@nav.contact"
+        >Kontakt</a
+      >
+    </nav>
+  }
+</header>

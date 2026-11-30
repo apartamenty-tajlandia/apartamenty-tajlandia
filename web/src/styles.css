@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Fraunces', ui-serif, Georgia, serif;
+
+  --color-sand-50: #fffbf5;
+  --color-sand-100: #fbf4ea;
+  --color-sand-200: #f3e6d3;
+  --color-sand-300: #e8d4b8;
+
+  --color-coral-400: #f08a5d;
+  --color-coral-500: #e8693a;
+  --color-coral-600: #d0542a;
+
+  --color-lagoon-500: #13897a;
+  --color-lagoon-600: #0f7266;
+  --color-lagoon-700: #0d5d54;
+
+  --color-jungle-800: #0e3f39;
+  --color-jungle-900: #0a302b;
+
+  --color-ink: #1f2a28;
+  --color-muted: #6b7471;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-sand-50 font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold tracking-[0.18em] text-coral-500 uppercase;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20;
+  }
+
+  .chip {
+    @apply rounded-full bg-sand-100 px-2.5 py-1 text-xs text-muted;
+  }
+
+  .field-label {
+    @apply mb-1 block text-[11px] font-semibold tracking-wider text-muted uppercase;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-sand-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-lagoon-500 focus:ring-2 focus:ring-lagoon-500/20 focus:outline-none;
+  }
+
+  .field-error {
+    @apply mt-1 text-xs text-coral-600;
+  }
+
+  .card {
+    @apply rounded-2xl border border-sand-200 bg-white shadow-[0_1px_2px_rgba(31,42,40,0.04),0_8px_24px_-12px_rgba(31,42,40,0.12)];
+  }
+}
