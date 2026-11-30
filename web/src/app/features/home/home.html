@@ -1,0 +1,195 @@
+<section
+  class="relative isolate flex min-h-[600px] items-end overflow-hidden pt-28 pb-16 text-white sm:min-h-[640px] sm:items-center"
+>
+  <img
+    [src]="heroImage"
+    alt=""
+    class="absolute inset-0 -z-10 size-full object-cover"
+    fetchpriority="high"
+  />
+  <div
+    class="absolute inset-0 -z-10 bg-gradient-to-r from-jungle-900/80 via-jungle-900/40 to-transparent"
+  ></div>
+  <div
+    class="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black/40 to-transparent"
+  ></div>
+
+  <div class="container-page">
+    <p class="inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">
+      Phuket · Krabi · Koh Samui · Bangkok · Chiang Mai
+    </p>
+    <h1
+      class="mt-5 max-w-2xl text-5xl leading-[1.05] font-semibold sm:text-6xl"
+      i18n="@@home.heroTitle"
+    >
+      Twój dom w <em class="text-coral-400">tropikach</em>
+    </h1>
+    <p class="mt-4 max-w-xl text-base text-white/85 sm:text-lg" i18n="@@home.heroSubtitle">
+      Wynajmij apartament lub willę w Tajlandii, z basenem, widokiem na morze i obsługą po polsku.
+    </p>
+
+    <form
+      [formGroup]="search"
+      (ngSubmit)="submitSearch()"
+      class="mt-8 grid max-w-4xl gap-2 rounded-3xl bg-white p-2 text-ink shadow-xl sm:grid-cols-[1.3fr_1fr_1fr_1fr_auto] sm:rounded-full"
+    >
+      <label class="rounded-full px-4 py-2 hover:bg-sand-50">
+        <span class="field-label" i18n="@@search.where">Dokąd</span>
+        <select
+          formControlName="city"
+          class="w-full bg-transparent text-sm font-medium focus:outline-none"
+        >
+          <option value="" i18n="@@search.allThailand">Cała Tajlandia</option>
+          @for (city of cities(); track city.id) {
+            <option [value]="city.id">{{ city.name }}</option>
+          }
+        </select>
+      </label>
+      <label class="rounded-full px-4 py-2 hover:bg-sand-50">
+        <span class="field-label" i18n="@@inquiry.checkIn">Przyjazd</span>
+        <input
+          type="date"
+          formControlName="checkIn"
+          [min]="today"
+          class="w-full bg-transparent text-sm font-medium focus:outline-none"
+        />
+      </label>
+      <label class="rounded-full px-4 py-2 hover:bg-sand-50">
+        <span class="field-label" i18n="@@inquiry.checkOut">Wyjazd</span>
+        <input
+          type="date"
+          formControlName="checkOut"
+          [min]="search.controls.checkIn.value || today"
+          class="w-full bg-transparent text-sm font-medium focus:outline-none"
+        />
+      </label>
+      <label class="rounded-full px-4 py-2 hover:bg-sand-50">
+        <span class="field-label" i18n="@@inquiry.guests">Goście</span>
+        <select
+          formControlName="guests"
+          class="w-full bg-transparent text-sm font-medium focus:outline-none"
+        >
+          @for (count of guestOptions; track count) {
+            <!-- prettier-ignore -->
+            <option [ngValue]="count" i18n="@@inquiry.guestsOption">{count, plural, =1 {1 osoba} few {{{count}} osoby} other {{{count}} osób}}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" class="btn-primary m-1 px-6 py-3">
+        <app-icon name="search" [size]="16" />
+        <span i18n="@@search.submit">Szukaj</span>
+      </button>
+    </form>
+  </div>
+</section>
+
+<section class="container-page pt-20">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow" i18n="@@home.featuredEyebrow">Polecane</p>
+      <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@home.featuredTitle">
+        Wyróżnione apartamenty
+      </h2>
+    </div>
+    <a
+      routerLink="/apartamenty"
+      class="inline-flex items-center gap-1 text-sm font-semibold text-lagoon-600 hover:text-lagoon-700"
+    >
+      <span i18n="@@home.allApartments">Wszystkie apartamenty</span>
+      <app-icon name="arrow-right" [size]="14" />
+    </a>
+  </div>
+  <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    @for (apartment of featured(); track apartment.id) {
+      <app-apartment-card [apartment]="apartment" />
+    }
+  </div>
+</section>
+
+<section class="container-page pt-20">
+  <p class="eyebrow" i18n="@@home.destinationsEyebrow">Kierunki</p>
+  <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@home.destinationsTitle">
+    Gdzie chcesz odpocząć?
+  </h2>
+  <div class="mt-8 grid auto-rows-[200px] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (city of cities(); track city.id; let first = $first) {
+      <a
+        routerLink="/apartamenty"
+        [queryParams]="{ miasto: city.id }"
+        class="group relative overflow-hidden rounded-2xl"
+        [class]="first ? 'lg:row-span-2' : ''"
+      >
+        <img
+          [src]="city.image"
+          [alt]="city.name"
+          loading="lazy"
+          class="size-full object-cover transition duration-700 group-hover:scale-105"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-jungle-900/85 via-jungle-900/20 to-transparent"
+        ></div>
+        <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+          <h3 class="text-2xl font-semibold">{{ city.name }}</h3>
+          <p class="mt-1 text-sm text-white/85">{{ city.tagline | loc }}</p>
+          <!-- prettier-ignore -->
+          <p class="mt-1 text-xs text-white/70" i18n="@@home.cityCount">{city.apartmentCount, plural, =0 {brak apartamentów} =1 {1 apartament} few {{{city.apartmentCount}} apartamenty} other {{{city.apartmentCount}} apartamentów}}</p>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<section class="container-page pt-20">
+  <div class="grid gap-8 rounded-3xl bg-sand-100 p-8 sm:grid-cols-3 sm:p-10">
+    <div>
+      <span
+        class="flex size-11 items-center justify-center rounded-xl bg-white text-lagoon-600 shadow-sm"
+        ><app-icon name="palm" [size]="22"
+      /></span>
+      <h3 class="mt-4 text-lg font-semibold" i18n="@@home.trust1Title">Sprawdzone miejsca</h3>
+      <p class="mt-1 text-sm text-muted" i18n="@@home.trust1Text">
+        Każdy apartament odwiedzamy osobiście, zanim trafi do oferty.
+      </p>
+    </div>
+    <div>
+      <span
+        class="flex size-11 items-center justify-center rounded-xl bg-white text-lagoon-600 shadow-sm"
+        ><app-icon name="chat" [size]="22"
+      /></span>
+      <h3 class="mt-4 text-lg font-semibold" i18n="@@home.trust2Title">Kontakt po polsku</h3>
+      <p class="mt-1 text-sm text-muted" i18n="@@home.trust2Text">
+        Odpowiadamy na WhatsAppie i e-mailem, przed wyjazdem i w trakcie pobytu.
+      </p>
+    </div>
+    <div>
+      <span
+        class="flex size-11 items-center justify-center rounded-xl bg-white text-lagoon-600 shadow-sm"
+        ><app-icon name="lock" [size]="22"
+      /></span>
+      <h3 class="mt-4 text-lg font-semibold" i18n="@@home.trust3Title">Bezpieczna rezerwacja</h3>
+      <p class="mt-1 text-sm text-muted" i18n="@@home.trust3Text">
+        Jasne zasady, potwierdzenie na piśmie, bez ukrytych opłat.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="container-page pt-20">
+  <div
+    class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-jungle-800 via-jungle-800 to-lagoon-600 px-8 py-12 text-white sm:px-14"
+  >
+    <div class="absolute -top-20 -right-20 size-72 rounded-full bg-coral-500/20 blur-3xl"></div>
+    <h2 class="relative text-3xl font-semibold" i18n="@@home.ctaTitle">
+      Nie wiesz, który apartament wybrać?
+    </h2>
+    <p class="relative mt-3 max-w-xl text-white/80" i18n="@@home.ctaText">
+      Napisz do nas, a pomożemy dobrać miejsce do Twoich planów, budżetu i terminu.
+    </p>
+    <div class="relative mt-6 flex flex-wrap gap-3">
+      <a routerLink="/kontakt" class="btn-primary" i18n="@@home.ctaWrite">Napisz do nas</a>
+      <a [href]="whatsappUrl" target="_blank" rel="noopener" class="btn-secondary">
+        <app-icon name="whatsapp" [size]="16" />WhatsApp
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+@let apt = apartment();
+<article
+  class="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+>
+  <a
+    [routerLink]="['/apartamenty', apt.slug]"
+    [queryParams]="linkParams()"
+    class="relative block aspect-[4/3] overflow-hidden"
+  >
+    <img
+      [src]="apt.images[0]"
+      [alt]="apt.title"
+      loading="lazy"
+      class="size-full object-cover transition duration-500 group-hover:scale-105"
+    />
+    <span
+      class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-ink shadow-sm"
+    >
+      {{ apt.cityName }} · {{ apt.district }}
+    </span>
+    <span
+      class="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-white/90 text-coral-500 shadow-sm"
+    >
+      <app-icon name="heart" [size]="15" />
+    </span>
+  </a>
+
+  <div class="flex flex-1 flex-col p-4">
+    <div class="flex items-start justify-between gap-3">
+      <h3 class="text-lg leading-snug font-semibold">
+        <a
+          [routerLink]="['/apartamenty', apt.slug]"
+          [queryParams]="linkParams()"
+          class="hover:text-lagoon-600"
+          >{{ apt.title }}</a
+        >
+      </h3>
+      <span class="mt-1 inline-flex items-center gap-1 text-sm font-semibold">
+        <app-icon name="star" [size]="14" class="text-coral-500" />{{
+          apt.rating | number: '1.1-1'
+        }}
+      </span>
+    </div>
+    <p class="mt-1 text-sm text-muted">{{ apt.headline | loc }}</p>
+
+    <div class="mt-3 flex flex-wrap gap-1.5">
+      <span class="chip" i18n="@@card.guests">{apt.maxGuests, plural,
+        =1 {1 osoba}
+        few {{{apt.maxGuests}} osoby}
+        other {{{apt.maxGuests}} osób}
+      }</span>
+      <span class="chip" i18n="@@card.bedrooms">{{ apt.bedrooms }} syp.</span>
+      <span class="chip">{{ apt.areaM2 }} m²</span>
+    </div>
+
+    <div class="mt-auto flex items-end justify-between pt-4">
+      <p>
+        <span class="text-xl font-bold text-coral-500">{{
+          apt.pricePerNight | currency: 'PLN' : 'symbol-narrow' : '1.0-0'
+        }}</span>
+        <span class="text-sm text-muted" i18n="@@card.perNight"> / noc</span>
+      </p>
+      <a
+        [routerLink]="['/apartamenty', apt.slug]"
+        [queryParams]="linkParams()"
+        class="inline-flex items-center gap-1 text-sm font-semibold text-lagoon-600 hover:text-lagoon-700"
+      >
+        <span i18n="@@card.view">Zobacz</span>
+        <app-icon name="arrow-right" [size]="14" />
+      </a>
+    </div>
+  </div>
+</article>

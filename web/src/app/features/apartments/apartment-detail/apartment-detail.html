@@ -1,0 +1,232 @@
+@let apt = apartment();
+@if (apt) {
+  <section class="container-page pt-8">
+    <nav class="text-xs text-muted" i18n-aria-label="@@detail.breadcrumbs" aria-label="Okruszki">
+      <a routerLink="/" class="hover:text-ink" i18n="@@nav.home">Strona główna</a>
+      <span class="mx-1.5">/</span>
+      <a routerLink="/apartamenty" class="hover:text-ink" i18n="@@nav.apartments">Apartamenty</a>
+      <span class="mx-1.5">/</span>
+      <a routerLink="/apartamenty" [queryParams]="{ miasto: apt.city }" class="hover:text-ink">{{
+        apt.cityName
+      }}</a>
+    </nav>
+    <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-4xl font-semibold">{{ apt.title }}</h1>
+        <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
+          <span class="inline-flex items-center gap-1">
+            <app-icon name="star" [size]="14" class="text-coral-500" />
+            <strong class="text-ink">{{ apt.rating | number: '1.2-2' }}</strong>
+            <span>·</span>
+            <span i18n="@@detail.reviews">{apt.reviewsCount, plural,
+              =1 {1 opinia}
+              few {{{apt.reviewsCount}} opinie}
+              other {{{apt.reviewsCount}} opinii}
+            }</span>
+          </span>
+          <span class="inline-flex items-center gap-1"
+            ><app-icon name="pin" [size]="14" class="text-coral-500" />{{ apt.district }},
+            {{ apt.cityName }}</span
+          >
+        </p>
+      </div>
+    </div>
+
+    <div
+      class="mt-6 grid h-[320px] gap-2 overflow-hidden rounded-3xl sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2"
+    >
+      @for (image of apt.images.slice(0, 5); track image; let index = $index) {
+        <button
+          type="button"
+          class="group relative overflow-hidden"
+          [class]="index === 0 ? 'sm:col-span-2 sm:row-span-2' : 'hidden sm:block'"
+          (click)="openGallery(index)"
+        >
+          <img
+            [src]="image"
+            [alt]="apt.title"
+            class="size-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        </button>
+      }
+    </div>
+    <div class="relative">
+      <button
+        type="button"
+        class="absolute -top-14 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold shadow-md hover:bg-sand-50"
+        (click)="openGallery()"
+      >
+        <app-icon name="grid" [size]="14" />
+        <span i18n="@@detail.allPhotos">Pokaż wszystkie zdjęcia ({{ apt.images.length }})</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="container-page mt-10 grid items-start gap-10 lg:grid-cols-[1fr_360px]">
+    <div class="min-w-0">
+      <h2 class="font-sans text-lg font-semibold">{{ apt.headline | loc }}</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <li class="card flex flex-col items-center gap-1 py-4 text-sm">
+          <app-icon name="users" [size]="20" class="text-lagoon-600" />
+          <span i18n="@@card.guests">{apt.maxGuests, plural,
+            =1 {1 osoba}
+            few {{{apt.maxGuests}} osoby}
+            other {{{apt.maxGuests}} osób}
+          }</span>
+        </li>
+        <li class="card flex flex-col items-center gap-1 py-4 text-sm">
+          <app-icon name="bed" [size]="20" class="text-lagoon-600" />
+          <span i18n="@@detail.bedrooms">{apt.bedrooms, plural,
+            =1 {1 sypialnia}
+            few {{{apt.bedrooms}} sypialnie}
+            other {{{apt.bedrooms}} sypialni}
+          }</span>
+        </li>
+        <li class="card flex flex-col items-center gap-1 py-4 text-sm">
+          <app-icon name="bath" [size]="20" class="text-lagoon-600" />
+          <span i18n="@@detail.bathrooms">{apt.bathrooms, plural,
+            =1 {1 łazienka}
+            few {{{apt.bathrooms}} łazienki}
+            other {{{apt.bathrooms}} łazienek}
+          }</span>
+        </li>
+        <li class="card flex flex-col items-center gap-1 py-4 text-sm">
+          <app-icon name="area" [size]="20" class="text-lagoon-600" />
+          <span>{{ apt.areaM2 }} m²</span>
+        </li>
+      </ul>
+
+      <div class="mt-6 space-y-3 leading-relaxed text-ink/85">
+        @for (paragraph of apt.description; track $index) {
+          <p>{{ paragraph | loc }}</p>
+        }
+      </div>
+
+      <hr class="my-10 border-sand-200" />
+      <h2 class="text-2xl font-semibold" i18n="@@detail.amenities">Udogodnienia</h2>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+        @for (amenity of apt.amenities; track amenity) {
+          <li class="flex items-center gap-3 text-sm">
+            <span
+              class="flex size-7 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+              ><app-icon name="check" [size]="14"
+            /></span>
+            {{ amenityLabels[amenity] }}
+          </li>
+        }
+      </ul>
+
+      <hr class="my-10 border-sand-200" />
+      <h2 class="text-2xl font-semibold" i18n="@@detail.location">Lokalizacja</h2>
+      <p class="mt-1 text-sm text-muted" i18n="@@detail.locationNote">
+        {{ apt.district }}, {{ apt.cityName }}, Tajlandia. Dokładny adres prześlemy po potwierdzeniu
+        rezerwacji.
+      </p>
+      @if (mapUrl(); as url) {
+        <iframe
+          [src]="url"
+          class="mt-4 h-80 w-full rounded-2xl border border-sand-200"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          i18n-title="@@detail.mapTitle"
+          title="Mapa okolicy"
+        ></iframe>
+      }
+
+      <hr class="my-10 border-sand-200" />
+      <h2 id="dostepnosc" class="text-2xl font-semibold" i18n="@@detail.availability">
+        Dostępność
+      </h2>
+      <p class="mt-1 mb-4 text-sm text-muted" i18n="@@detail.availabilityHint">
+        Kliknij datę przyjazdu, a potem datę wyjazdu.
+      </p>
+      <app-availability-calendar
+        [booked]="apt.booked"
+        [(checkIn)]="checkIn"
+        [(checkOut)]="checkOut"
+      />
+    </div>
+
+    <aside class="card p-5 lg:sticky lg:top-24">
+      <div class="mb-4 flex items-baseline justify-between">
+        <p>
+          <span class="text-2xl font-bold text-coral-500">{{
+            apt.pricePerNight | currency: 'PLN' : 'symbol-narrow' : '1.0-0'
+          }}</span>
+          <span class="text-sm text-muted" i18n="@@card.perNight"> / noc</span>
+        </p>
+        <span class="inline-flex items-center gap-1 text-sm">
+          <app-icon name="star" [size]="13" class="text-coral-500" />{{
+            apt.rating | number: '1.2-2'
+          }}
+          <span class="text-muted">({{ apt.reviewsCount }})</span>
+        </span>
+      </div>
+      <app-inquiry-form
+        [apartment]="apt"
+        [(checkIn)]="checkIn"
+        [(checkOut)]="checkOut"
+        [(guests)]="guests"
+      />
+    </aside>
+  </section>
+
+  <dialog
+    #gallery
+    class="m-auto size-full max-h-none max-w-none bg-jungle-900/95 p-0 text-white backdrop:bg-black/60"
+    (keydown.arrowLeft)="stepPhoto(-1)"
+    (keydown.arrowRight)="stepPhoto(1)"
+  >
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between px-5 py-4">
+        <p class="text-sm">{{ activePhoto() + 1 }} / {{ apt.images.length }}</p>
+        <button
+          type="button"
+          class="rounded-full p-2 hover:bg-white/10"
+          (click)="closeGallery()"
+          i18n-aria-label="@@dialog.close"
+          aria-label="Zamknij"
+        >
+          <app-icon name="close" [size]="22" />
+        </button>
+      </div>
+      <div class="relative flex flex-1 items-center justify-center px-14 pb-10">
+        <button
+          type="button"
+          class="absolute left-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
+          (click)="stepPhoto(-1)"
+          i18n-aria-label="@@detail.previousPhoto"
+          aria-label="Poprzednie zdjęcie"
+        >
+          <app-icon name="chevron-left" [size]="20" />
+        </button>
+        <img
+          [src]="apt.images[activePhoto()]"
+          [alt]="apt.title"
+          class="max-h-full max-w-full rounded-xl object-contain"
+        />
+        <button
+          type="button"
+          class="absolute right-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
+          (click)="stepPhoto(1)"
+          i18n-aria-label="@@detail.nextPhoto"
+          aria-label="Następne zdjęcie"
+        >
+          <app-icon name="chevron-right" [size]="20" />
+        </button>
+      </div>
+    </div>
+  </dialog>
+} @else if (apt === undefined) {
+  <section class="container-page py-24 text-center">
+    <h1 class="text-3xl font-semibold" i18n="@@detail.notFoundTitle">
+      Nie znaleźliśmy tego apartamentu
+    </h1>
+    <p class="mt-2 text-muted" i18n="@@detail.notFoundText">
+      Mógł zostać usunięty z oferty. Zobacz inne miejsca.
+    </p>
+    <a routerLink="/apartamenty" class="btn-primary mt-6" i18n="@@home.allApartments"
+      >Wszystkie apartamenty</a
+    >
+  </section>
+}

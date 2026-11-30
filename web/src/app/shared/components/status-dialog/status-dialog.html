@@ -1,0 +1,60 @@
+<dialog
+  #dialog
+  class="m-auto w-[min(92vw,26rem)] rounded-2xl bg-white p-0 text-ink shadow-2xl backdrop:bg-jungle-900/50 backdrop:backdrop-blur-sm"
+  aria-live="polite"
+  (cancel)="onCancel($event)"
+>
+  <div class="flex flex-col items-center px-6 py-8 text-center">
+    @switch (state()) {
+      @case ('loading') {
+        <span
+          class="size-12 animate-spin rounded-full border-4 border-sand-200 border-t-coral-500"
+          role="progressbar"
+        ></span>
+        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.loadingTitle">
+          Wysyłamy zapytanie…
+        </p>
+        <p class="mt-2 text-sm text-muted" i18n="@@dialog.loadingText">
+          Przy pierwszym połączeniu serwer może potrzebować kilkudziesięciu sekund na wybudzenie.
+        </p>
+      }
+      @case ('success') {
+        <span
+          class="flex size-12 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+        >
+          <app-icon name="check" [size]="26" />
+        </span>
+        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.successTitle">
+          Dziękujemy!
+        </p>
+        <p class="mt-2 text-sm text-muted" i18n="@@dialog.successText">
+          Zapytanie dotarło. Odpowiemy w ciągu 24 godzin na podany e-mail lub WhatsApp.
+        </p>
+      }
+      @case ('error') {
+        <span
+          class="flex size-12 items-center justify-center rounded-full bg-coral-500/10 text-coral-600"
+        >
+          <app-icon name="close" [size]="26" />
+        </span>
+        <p class="mt-5 font-serif text-xl font-semibold" i18n="@@dialog.errorTitle">
+          Nie udało się wysłać
+        </p>
+        <p class="mt-2 text-sm text-muted">
+          @if (errorDetail()) {
+            {{ errorDetail() }}
+          } @else {
+            <ng-container i18n="@@dialog.errorText"
+              >Spróbuj ponownie za chwilę albo napisz do nas na WhatsApp.</ng-container
+            >
+          }
+        </p>
+      }
+    }
+    @if (state() === 'success' || state() === 'error') {
+      <button type="button" class="btn-primary mt-6" (click)="closed.emit()" i18n="@@dialog.close">
+        Zamknij
+      </button>
+    }
+  </div>
+</dialog>

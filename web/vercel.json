@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/web/browser",
+  "redirects": [
+    { "source": "/", "destination": "/pl/", "permanent": false },
+    { "source": "/pl", "destination": "/pl/", "permanent": true },
+    { "source": "/en", "destination": "/en/", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/pl/:path*", "destination": "/pl/index.html" },
+    { "source": "/en/:path*", "destination": "/en/index.html" }
+  ]
+}
