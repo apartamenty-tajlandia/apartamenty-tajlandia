@@ -1,0 +1,17 @@
+{
+  "apartamentyTajlandia.terminalPicker": true,
+  "terminal.integrated.profiles.windows": {
+    "frontend": {
+      "path": "powershell.exe",
+      "args": ["-NoExit", "-Command", "Set-Location -LiteralPath '${workspaceFolder}\\frontend'"],
+      "icon": "browser",
+      "overrideName": true
+    },
+    "backend": {
+      "path": "powershell.exe",
+      "args": ["-NoExit", "-Command", "Set-Location -LiteralPath '${workspaceFolder}\\backend'"],
+      "icon": "server",
+      "overrideName": true
+    }
+  }
+}
