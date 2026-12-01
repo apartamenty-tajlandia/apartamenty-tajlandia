@@ -24,6 +24,7 @@ const FILTER_KEYS = [
   'minPrice',
   'maxPrice',
   'bedrooms',
+  'project',
   'sort',
 ] as const satisfies readonly (keyof ApartmentFilter)[];
 

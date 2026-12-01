@@ -1,0 +1,51 @@
+<dialog
+  #dialog
+  class="m-auto size-full max-h-none max-w-none bg-jungle-900/95 p-0 text-white backdrop:bg-black/60"
+  (keydown.arrowLeft)="step(-1)"
+  (keydown.arrowRight)="step(1)"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between px-5 py-4">
+      <p class="text-sm">{{ active() + 1 }} / {{ images().length }}</p>
+      <button
+        type="button"
+        class="rounded-full p-2 hover:bg-white/10"
+        (click)="close()"
+        i18n-aria-label="@@dialog.close"
+        aria-label="Zamknij"
+      >
+        <app-icon name="close" [size]="22" />
+      </button>
+    </div>
+    <div class="relative flex min-h-0 flex-1 items-center justify-center px-14 pb-10">
+      <button
+        type="button"
+        class="absolute left-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
+        (click)="step(-1)"
+        i18n-aria-label="@@detail.previousPhoto"
+        aria-label="Poprzednie zdjęcie"
+      >
+        <app-icon name="chevron-left" [size]="20" />
+      </button>
+      <figure class="flex max-h-full max-w-full flex-col items-center gap-3">
+        <img
+          [src]="images()[active()]"
+          [alt]="caption() || alt()"
+          class="max-h-[calc(100dvh-9rem)] max-w-full rounded-xl object-contain"
+        />
+        @if (caption()) {
+          <figcaption class="text-sm text-white/80">{{ caption() }}</figcaption>
+        }
+      </figure>
+      <button
+        type="button"
+        class="absolute right-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
+        (click)="step(1)"
+        i18n-aria-label="@@detail.nextPhoto"
+        aria-label="Następne zdjęcie"
+      >
+        <app-icon name="chevron-right" [size]="20" />
+      </button>
+    </div>
+  </div>
+</dialog>

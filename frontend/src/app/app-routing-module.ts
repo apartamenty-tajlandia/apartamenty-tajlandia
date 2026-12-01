@@ -4,10 +4,19 @@ import { NotFoundComponent } from './features/not-found/not-found';
 
 const routes: Routes = [
   {
+    // Portal home is hidden while the site presents a single project; remove `canMatch` to restore it.
     path: '',
     pathMatch: 'full',
+    canMatch: [() => false],
     title: $localize`:@@title.home:Apartamenty Tajlandia · Nieruchomości w Tajlandii dla cudzoziemców`,
     loadChildren: () => import('./features/home/home-module').then((m) => m.HomeModule),
+  },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: $localize`:@@title.projectHome:Ever Prime Residences · Apartamenty w Karon, Phuket`,
+    loadChildren: () =>
+      import('./features/project-home/project-home-module').then((m) => m.ProjectHomeModule),
   },
   {
     path: 'apartamenty',

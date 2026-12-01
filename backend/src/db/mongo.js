@@ -12,7 +12,7 @@ export async function connectMongo(uri, dbName) {
 }
 
 /**
- * Every public query starts with `published` (+ `city` or `propertyType`), then sorts; one index
+ * Every public query starts with `published` (+ `city`, `propertyType` or `project`), then sorts; one index
  * per common combination keeps filtering, sorting and counting inside the index instead of
  * scanning the collection. Low-selectivity filters (ownership, status) are applied on top.
  */
@@ -27,6 +27,7 @@ export async function ensureIndexes(db) {
       { key: { published: 1, city: 1, featured: -1, createdAt: -1 }, name: 'pub_city_recommended' },
       { key: { published: 1, city: 1, price: 1 }, name: 'pub_city_price' },
       { key: { published: 1, propertyType: 1, price: 1 }, name: 'pub_type_price' },
+      { key: { published: 1, project: 1, price: 1 }, name: 'pub_project_price' },
       { key: { updatedAt: -1 }, name: 'updated' },
     ]),
     db.collection('cities').createIndexes([{ key: { sortOrder: 1 }, name: 'sort_order' }]),

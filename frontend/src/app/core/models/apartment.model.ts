@@ -127,6 +127,8 @@ export interface ApartmentFilter {
   minPrice?: number;
   maxPrice?: number;
   bedrooms?: number;
+  /** Exact `project` of the listings, e.g. all unit types of one development. */
+  project?: string;
   sort?: ApartmentSort;
 }
 

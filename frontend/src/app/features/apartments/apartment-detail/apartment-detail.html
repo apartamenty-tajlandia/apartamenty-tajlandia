@@ -29,7 +29,7 @@
           type="button"
           class="group relative overflow-hidden"
           [class]="index === 0 ? 'sm:col-span-2 sm:row-span-2' : 'hidden sm:block'"
-          (click)="openGallery(index)"
+          (click)="gallery.open(index)"
         >
           <img
             [src]="image"
@@ -43,7 +43,7 @@
       <button
         type="button"
         class="absolute -top-14 right-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold shadow-md hover:bg-sand-50"
-        (click)="openGallery()"
+        (click)="gallery.open()"
       >
         <app-icon name="grid" [size]="14" />
         <span i18n="@@detail.allPhotos">Pokaż wszystkie zdjęcia ({{ apt.images.length }})</span>
@@ -233,52 +233,7 @@
     </aside>
   </section>
 
-  <dialog
-    #gallery
-    class="m-auto size-full max-h-none max-w-none bg-jungle-900/95 p-0 text-white backdrop:bg-black/60"
-    (keydown.arrowLeft)="stepPhoto(-1)"
-    (keydown.arrowRight)="stepPhoto(1)"
-  >
-    <div class="flex h-full flex-col">
-      <div class="flex items-center justify-between px-5 py-4">
-        <p class="text-sm">{{ activePhoto() + 1 }} / {{ apt.images.length }}</p>
-        <button
-          type="button"
-          class="rounded-full p-2 hover:bg-white/10"
-          (click)="closeGallery()"
-          i18n-aria-label="@@dialog.close"
-          aria-label="Zamknij"
-        >
-          <app-icon name="close" [size]="22" />
-        </button>
-      </div>
-      <div class="relative flex flex-1 items-center justify-center px-14 pb-10">
-        <button
-          type="button"
-          class="absolute left-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
-          (click)="stepPhoto(-1)"
-          i18n-aria-label="@@detail.previousPhoto"
-          aria-label="Poprzednie zdjęcie"
-        >
-          <app-icon name="chevron-left" [size]="20" />
-        </button>
-        <img
-          [src]="apt.images[activePhoto()]"
-          [alt]="apt.title"
-          class="max-h-full max-w-full rounded-xl object-contain"
-        />
-        <button
-          type="button"
-          class="absolute right-3 rounded-full bg-white/10 p-3 hover:bg-white/20"
-          (click)="stepPhoto(1)"
-          i18n-aria-label="@@detail.nextPhoto"
-          aria-label="Następne zdjęcie"
-        >
-          <app-icon name="chevron-right" [size]="20" />
-        </button>
-      </div>
-    </div>
-  </dialog>
+  <app-photo-gallery #gallery [images]="apt.images" [alt]="apt.title" />
 } @else if (apt === undefined) {
   <section class="container-page py-24 text-center">
     <h1 class="text-3xl font-semibold" i18n="@@detail.notFoundTitle">

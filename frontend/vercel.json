@@ -8,6 +8,7 @@
     { "source": "/:locale(pl|en|ru|de|zh)", "destination": "/:locale/", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/media/:path*", "destination": "/pl/media/:path*" },
     { "source": "/:locale(pl|en|ru|de|zh)/:path*", "destination": "/:locale/index.html" }
   ]
 }

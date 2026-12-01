@@ -34,6 +34,21 @@ describe('public catalogue API', () => {
     );
   });
 
+  it('lists the unit types of one project', async () => {
+    const project = await getJson('/api/apartments?project=Kata%20Ocean%20Residence&sort=price-asc');
+    assert.deepEqual(project.items.map((item) => item.slug), ['kata-ocean-residence-2br']);
+
+    const none = await getJson('/api/apartments?project=Nie%20ma%20takiej');
+    assert.equal(none.total, 0);
+
+    const plan = await api.db
+      .collection('apartments')
+      .find({ published: true, project: 'Kata Ocean Residence' })
+      .sort({ price: 1, _id: 1 })
+      .explain('queryPlanner');
+    assert.match(JSON.stringify(plan.queryPlanner.winningPlan), /pub_project_price/);
+  });
+
   it('sorts and paginates', async () => {
     const first = await getJson('/api/apartments?limit=3&sort=price-asc');
     const second = await getJson('/api/apartments?limit=3&sort=price-asc&page=2');

@@ -23,11 +23,13 @@ writeFileSync(
 );
 
 // Cloudflare Pages / Netlify: SPA fallback per locale; `/` is served by index.html above.
+// Every locale build gets its own copy of `public/`; `/media` always serves the Polish one.
 writeFileSync(
   join(outDir, '_redirects'),
-  locales
-    .flatMap((locale) => [`/${locale} /${locale}/ 301`, `/${locale}/* /${locale}/index.html 200`])
-    .join('\n') + '\n',
+  [
+    '/media/* /pl/media/:splat 200',
+    ...locales.flatMap((locale) => [`/${locale} /${locale}/ 301`, `/${locale}/* /${locale}/index.html 200`]),
+  ].join('\n') + '\n',
 );
 
 console.log(`postbuild: routing files written to ${outDir}`);

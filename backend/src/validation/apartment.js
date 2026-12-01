@@ -94,6 +94,7 @@ export const searchQuerySchema = z
     minPrice: z.coerce.number().int().min(1).max(MAX_PRICE_USD).optional(),
     maxPrice: z.coerce.number().int().min(1).max(MAX_PRICE_USD).optional(),
     bedrooms: z.coerce.number().int().min(1).max(10).optional(),
+    project: z.string().trim().min(1).max(120).optional(),
     sort: z.enum(SORTS).default('recommended'),
     page,
     limit: z.coerce.number().int().min(1).max(48).default(12),

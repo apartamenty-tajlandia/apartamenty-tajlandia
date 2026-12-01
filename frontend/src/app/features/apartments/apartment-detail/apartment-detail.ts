@@ -1,13 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  computed,
-  effect,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeResourceUrl, Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
@@ -41,9 +32,6 @@ export class ApartmentDetailComponent {
   protected readonly ownershipLabels = OWNERSHIP_LABELS;
   protected readonly ownershipHints = OWNERSHIP_HINTS;
   protected readonly statusLabels = STATUS_LABELS;
-  protected readonly activePhoto = signal(0);
-
-  private readonly gallery = viewChild<ElementRef<HTMLDialogElement>>('gallery');
 
   protected readonly apartment = toSignal<Apartment | undefined | null>(
     this.route.paramMap.pipe(
@@ -76,19 +64,5 @@ export class ApartmentDetailComponent {
         this.title.setTitle(`${apartment.title} · ${SITE_CONFIG.name}`);
       }
     });
-  }
-
-  protected openGallery(index = 0): void {
-    this.activePhoto.set(index);
-    this.gallery()?.nativeElement.showModal();
-  }
-
-  protected closeGallery(): void {
-    this.gallery()?.nativeElement.close();
-  }
-
-  protected stepPhoto(step: number): void {
-    const count = this.apartment()?.images.length ?? 1;
-    this.activePhoto.update((index) => (index + step + count) % count);
   }
 }
