@@ -4,9 +4,18 @@ import helmet from 'helmet';
 import { limiter } from './middleware/rate-limit.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createApartmentsRouter, createCitiesRouter } from './routes/apartments.js';
+import { createArticlesRouter } from './routes/articles.js';
 import { createInquiriesRouter } from './routes/inquiries.js';
 
-export function createApp({ allowedOrigins, auth, apartments, cities, inquiryStore, notifier }) {
+export function createApp({
+  allowedOrigins,
+  auth,
+  apartments,
+  articles,
+  cities,
+  inquiryStore,
+  notifier,
+}) {
   const app = express();
 
   // Render and Vercel sit behind a proxy; without this every client shares one rate-limit bucket.
@@ -30,6 +39,7 @@ export function createApp({ allowedOrigins, auth, apartments, cities, inquirySto
 
   app.use('/api/apartments', createApartmentsRouter({ apartments }));
   app.use('/api/cities', createCitiesRouter({ cities }));
+  app.use('/api/articles', createArticlesRouter({ articles }));
   app.use(
     '/api/inquiries',
     express.json({ limit: '10kb' }),
@@ -37,8 +47,9 @@ export function createApp({ allowedOrigins, auth, apartments, cities, inquirySto
   );
   app.use(
     '/api/admin',
-    express.json({ limit: '100kb' }),
-    createAdminRouter({ auth, apartments, cities, inquiries: inquiryStore }),
+    // Articles carry long texts in five languages.
+    express.json({ limit: '400kb' }),
+    createAdminRouter({ auth, apartments, articles, cities, inquiries: inquiryStore }),
   );
 
   app.use((_req, res) => {

@@ -24,6 +24,10 @@ const routes: Routes = [
       import('./features/apartments/apartments-module').then((m) => m.ApartmentsModule),
   },
   {
+    path: 'blog',
+    loadChildren: () => import('./features/blog/blog-module').then((m) => m.BlogModule),
+  },
+  {
     path: 'kontakt',
     title: $localize`:@@title.contact:Kontakt · Apartamenty Tajlandia`,
     loadChildren: () => import('./features/contact/contact-module').then((m) => m.ContactModule),

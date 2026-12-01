@@ -11,12 +11,12 @@
       }}</a>
     </nav>
     <div class="mt-2">
-      <p class="text-xs font-semibold tracking-wide text-lagoon-600 uppercase">
+      <p class="text-xs font-semibold tracking-wide text-bronze-600 uppercase">
         {{ typeLabels[apt.propertyType] }} · {{ statusLabels[apt.status] }}
       </p>
       <h1 class="mt-1 text-4xl font-semibold">{{ apt.title }}</h1>
       <p class="mt-1 inline-flex items-center gap-1 text-sm text-muted">
-        <app-icon name="pin" [size]="14" class="text-coral-500" />{{ apt.district }},
+        <app-icon name="pin" [size]="14" class="text-gold-600" />{{ apt.district }},
         {{ apt.cityName }}
       </p>
     </div>
@@ -57,7 +57,7 @@
       <ul class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         @if (apt.bedrooms) {
           <li class="card flex flex-col items-center gap-1 py-4 text-sm">
-            <app-icon name="bed" [size]="20" class="text-lagoon-600" />
+            <app-icon name="bed" [size]="20" class="text-bronze-600" />
             <span i18n="@@detail.bedrooms">{apt.bedrooms, plural,
               =1 {1 sypialnia}
               few {{{apt.bedrooms}} sypialnie}
@@ -67,7 +67,7 @@
         }
         @if (apt.bathrooms) {
           <li class="card flex flex-col items-center gap-1 py-4 text-sm">
-            <app-icon name="bath" [size]="20" class="text-lagoon-600" />
+            <app-icon name="bath" [size]="20" class="text-bronze-600" />
             <span i18n="@@detail.bathrooms">{apt.bathrooms, plural,
               =1 {1 łazienka}
               few {{{apt.bathrooms}} łazienki}
@@ -76,12 +76,12 @@
           </li>
         }
         <li class="card flex flex-col items-center gap-1 py-4 text-sm">
-          <app-icon name="area" [size]="20" class="text-lagoon-600" />
+          <app-icon name="area" [size]="20" class="text-bronze-600" />
           <span>{{ apt.areaM2 | number }} m²</span>
         </li>
         @if (apt.landAreaM2) {
           <li class="card flex flex-col items-center gap-1 py-4 text-sm">
-            <app-icon name="palm" [size]="20" class="text-lagoon-600" />
+            <app-icon name="palm" [size]="20" class="text-bronze-600" />
             <span i18n="@@detail.landArea">Działka {{ apt.landAreaM2 | number }} m²</span>
           </li>
         }
@@ -143,7 +143,7 @@
 
       <div class="card mt-8 flex gap-4 p-5">
         <span
-          class="flex size-10 shrink-0 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+          class="flex size-10 shrink-0 items-center justify-center rounded-full bg-bronze-500/10 text-bronze-600"
           ><app-icon name="key" [size]="18"
         /></span>
         <div>
@@ -158,7 +158,7 @@
         <div class="mt-5 grid gap-4 sm:grid-cols-2">
           @if (apt.guaranteedReturnPct) {
             <div class="card p-5">
-              <p class="text-3xl font-bold text-coral-500">
+              <p class="text-3xl font-bold text-gold-600">
                 {{ apt.guaranteedReturnPct | number: '1.0-1' }}%
               </p>
               <p class="mt-1 text-sm font-medium" i18n="@@detail.guaranteed">
@@ -175,7 +175,7 @@
           }
           @if (apt.projectedYieldPct) {
             <div class="card p-5">
-              <p class="text-3xl font-bold text-lagoon-600">
+              <p class="text-3xl font-bold text-bronze-600">
                 ~{{ apt.projectedYieldPct | number: '1.0-1' }}%
               </p>
               <p class="mt-1 text-sm font-medium" i18n="@@detail.projectedYield">
@@ -196,7 +196,7 @@
           @for (amenity of apt.amenities; track amenity) {
             <li class="flex items-center gap-3 text-sm">
               <span
-                class="flex size-7 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+                class="flex size-7 items-center justify-center rounded-full bg-bronze-500/10 text-bronze-600"
                 ><app-icon name="check" [size]="14"
               /></span>
               {{ amenityLabels[amenity] }}
@@ -223,7 +223,7 @@
     </div>
 
     <aside class="card p-5 lg:sticky lg:top-24">
-      <p class="text-3xl font-bold text-coral-500">{{ apt.price | price }}</p>
+      <p class="text-3xl font-bold text-gold-600">{{ apt.price | price }}</p>
       <p class="mt-1 text-sm text-muted">
         {{ apt.pricePerM2 | price }} / m² ·
         <span>{{ ownershipLabels[apt.ownership] }}</span>

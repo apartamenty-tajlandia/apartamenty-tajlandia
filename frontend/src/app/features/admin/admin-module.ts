@@ -5,8 +5,11 @@ import { AdminApiService } from './admin-api.service';
 import { adminGuard } from './admin.guard';
 import { AdminApartmentFormComponent } from './apartments/admin-apartment-form';
 import { AdminApartmentListComponent } from './apartments/admin-apartment-list';
+import { AdminArticleFormComponent } from './articles/admin-article-form';
+import { AdminArticleListComponent } from './articles/admin-article-list';
 import { AdminInquiryListComponent } from './inquiries/admin-inquiry-list';
 import { AdminLayoutComponent } from './layout/admin-layout';
+import { AdminLocaleTabsComponent } from './locale-tabs/admin-locale-tabs';
 import { AdminLoginComponent } from './login/admin-login';
 import { AdminPagerComponent } from './pager/admin-pager';
 
@@ -24,6 +27,9 @@ const routes: Routes = [
       { path: 'apartamenty', component: AdminApartmentListComponent },
       { path: 'apartamenty/nowy', component: AdminApartmentFormComponent },
       { path: 'apartamenty/:id', component: AdminApartmentFormComponent },
+      { path: 'blog', component: AdminArticleListComponent },
+      { path: 'blog/nowy', component: AdminArticleFormComponent },
+      { path: 'blog/:id', component: AdminArticleFormComponent },
       { path: 'zapytania', component: AdminInquiryListComponent },
     ],
   },
@@ -34,8 +40,11 @@ const routes: Routes = [
     AdminLoginComponent,
     AdminLayoutComponent,
     AdminPagerComponent,
+    AdminLocaleTabsComponent,
     AdminApartmentListComponent,
     AdminApartmentFormComponent,
+    AdminArticleListComponent,
+    AdminArticleFormComponent,
     AdminInquiryListComponent,
   ],
   imports: [SharedModule, RouterModule.forChild(routes)],

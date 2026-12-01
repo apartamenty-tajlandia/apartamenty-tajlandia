@@ -7,7 +7,10 @@ import { withRequestDialog } from '../../core/services/request-dialog.service';
 import {
   AdminApartment,
   AdminApartmentRow,
+  AdminArticle,
+  AdminArticleRow,
   ApartmentInput,
+  ArticleInput,
   InquiryRecord,
   InquiryStatus,
 } from './admin.model';
@@ -26,9 +29,9 @@ export class AdminApiService {
   private readonly baseUrl = inject(AdminAuthService).apiPrefix;
 
   listApartments(q: string, page: number): Observable<Page<AdminApartmentRow>> {
-    let params = new HttpParams().set('page', page).set('limit', ADMIN_PAGE_SIZE);
-    if (q.trim()) params = params.set('q', q.trim());
-    return this.http.get<Page<AdminApartmentRow>>(`${this.baseUrl}/apartments`, { params });
+    return this.http.get<Page<AdminApartmentRow>>(`${this.baseUrl}/apartments`, {
+      params: searchParams(q, page),
+    });
   }
 
   getApartment(id: string): Observable<AdminApartment> {
@@ -58,6 +61,39 @@ export class AdminApiService {
     );
   }
 
+  listArticles(q: string, page: number): Observable<Page<AdminArticleRow>> {
+    return this.http.get<Page<AdminArticleRow>>(`${this.baseUrl}/articles`, {
+      params: searchParams(q, page),
+    });
+  }
+
+  getArticle(id: string): Observable<AdminArticle> {
+    return this.http.get<AdminArticle>(`${this.baseUrl}/articles/${encodeURIComponent(id)}`);
+  }
+
+  createArticle(input: ArticleInput): Observable<AdminArticle> {
+    return this.http.post<AdminArticle>(`${this.baseUrl}/articles`, input, SAVE_DIALOG);
+  }
+
+  updateArticle(id: string, input: ArticleInput, version: number): Observable<AdminArticle> {
+    return this.http.put<AdminArticle>(
+      `${this.baseUrl}/articles/${encodeURIComponent(id)}`,
+      { ...input, version },
+      SAVE_DIALOG,
+    );
+  }
+
+  deleteArticle(id: string): Observable<unknown> {
+    return this.http.delete(
+      `${this.baseUrl}/articles/${encodeURIComponent(id)}`,
+      withRequestDialog({
+        loadingTitle: $localize`:@@admin.deletingArticle:Usuwamy artykuł…`,
+        successTitle: $localize`:@@admin.deletedArticle:Usunięto artykuł`,
+        errorTitle: $localize`:@@admin.deleteFailed:Nie udało się usunąć`,
+      }),
+    );
+  }
+
   listCities(): Observable<CitySummary[]> {
     return this.http.get<CitySummary[]>(`${this.baseUrl}/cities`);
   }
@@ -78,4 +114,10 @@ export class AdminApiService {
       }),
     );
   }
+}
+
+/** Admin lists search by slug prefix. */
+function searchParams(q: string, page: number): HttpParams {
+  const params = new HttpParams().set('page', page).set('limit', ADMIN_PAGE_SIZE);
+  return q.trim() ? params.set('q', q.trim()) : params;
 }

@@ -1,6 +1,6 @@
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { EMPTY, Observable, catchError, of, shareReplay } from 'rxjs';
+import { Observable, shareReplay } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   Apartment,
@@ -11,8 +11,8 @@ import {
   CitySummary,
   Page,
 } from '../models/apartment.model';
-import { withRequestDialog } from '../services/request-dialog.service';
 import { ApartmentRepository } from './apartment-repository';
+import { getOrComplete, getOrNotFound } from './http-read';
 
 export const LIST_PAGE_SIZE = 12;
 
@@ -28,10 +28,6 @@ const FILTER_KEYS = [
   'sort',
 ] as const satisfies readonly (keyof ApartmentFilter)[];
 
-/**
- * Errors are reported by the shared request dialog; streams then complete without a value
- * so components keep their initial state instead of crashing.
- */
 @Injectable()
 export class HttpApartmentRepository extends ApartmentRepository {
   private readonly http = inject(HttpClient);
@@ -55,16 +51,10 @@ export class HttpApartmentRepository extends ApartmentRepository {
   }
 
   getBySlug(slug: string): Observable<Apartment | undefined> {
-    return this.http
-      .get<Apartment>(
-        `${this.baseUrl}/apartments/${encodeURIComponent(slug)}`,
-        withRequestDialog({ expectedStatuses: [404] }),
-      )
-      .pipe(
-        catchError((error: unknown) =>
-          error instanceof HttpErrorResponse && error.status === 404 ? of(undefined) : EMPTY,
-        ),
-      );
+    return getOrNotFound<Apartment>(
+      this.http,
+      `${this.baseUrl}/apartments/${encodeURIComponent(slug)}`,
+    );
   }
 
   getCitySummaries(): Observable<CitySummary[]> {
@@ -76,6 +66,6 @@ export class HttpApartmentRepository extends ApartmentRepository {
   }
 
   private get<T>(path: string, params?: HttpParams): Observable<T> {
-    return this.http.get<T>(`${this.baseUrl}${path}`, { params }).pipe(catchError(() => EMPTY));
+    return getOrComplete<T>(this.http, `${this.baseUrl}${path}`, params);
   }
 }

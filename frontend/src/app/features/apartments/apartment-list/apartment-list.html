@@ -1,9 +1,9 @@
 @let f = filter();
 <section class="container-page pt-10">
   <p class="eyebrow" i18n="@@list.eyebrow">Oferta</p>
-  <h1 class="mt-2 text-4xl font-semibold" i18n="@@list.title">Nieruchomości na sprzedaż w Tajlandii</h1>
+  <h1 class="mt-2 text-4xl font-semibold" i18n="@@list.title">Apartamenty na sprzedaż w Tajlandii</h1>
   <p class="mt-2 text-muted" i18n="@@list.subtitle">
-    Apartamenty, wille, domy i działki, które mogą kupić cudzoziemcy. Ceny w USD.
+    Dostępne dla cudzoziemców w formie Freehold lub Leasehold.
   </p>
 </section>
 
@@ -14,7 +14,7 @@
       @if (hasActiveFilters()) {
         <button
           type="button"
-          class="text-sm font-medium text-lagoon-600 hover:text-lagoon-700"
+          class="text-sm font-medium text-bronze-600 hover:text-bronze-700"
           (click)="reset()"
           i18n="@@list.clear"
         >
@@ -30,7 +30,7 @@
           <button
             type="button"
             class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.city === city.id ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [class]="f.city === city.id ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.city === city.id"
             (click)="toggle('city', city.id)"
           >
@@ -47,7 +47,7 @@
           <button
             type="button"
             class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.type === type ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [class]="f.type === type ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.type === type"
             (click)="toggle('type', type)"
           >
@@ -79,7 +79,7 @@
           <button
             type="button"
             class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.status === status ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [class]="f.status === status ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.status === status"
             (click)="toggle('status', status)"
           >
@@ -90,7 +90,7 @@
     </fieldset>
 
     <fieldset class="mt-6">
-      <legend class="text-sm font-semibold" i18n="@@list.budget">Budżet (USD)</legend>
+      <legend class="text-sm font-semibold" i18n="@@list.budget">Budżet</legend>
       <div class="mt-2 grid grid-cols-2 gap-2">
         <select
           #minPrice
@@ -126,7 +126,7 @@
           <button
             type="button"
             class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.bedrooms === count ? 'bg-lagoon-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [class]="f.bedrooms === count ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.bedrooms === count"
             (click)="toggle('bedrooms', count)"
           >
@@ -206,7 +206,7 @@
             </button>
             <a
               routerLink="/kontakt"
-              class="rounded-full px-5 py-2.5 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+              class="rounded-full px-5 py-2.5 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
               i18n="@@nav.contact"
               >Kontakt</a
             >

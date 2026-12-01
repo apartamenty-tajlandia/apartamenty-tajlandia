@@ -1,0 +1,141 @@
+<div class="flex items-center justify-between gap-3">
+  <h2 class="text-2xl font-semibold">
+    @if (loaded(); as article) {
+      <span i18n="@@admin.editTitle">Edycja: {{ article.title.pl }}</span>
+    } @else if (id()) {
+      <span class="text-muted" i18n="@@admin.loading">Wczytywanie…</span>
+    } @else {
+      <span i18n="@@admin.newArticleTitle">Nowy artykuł</span>
+    }
+  </h2>
+  <div class="flex gap-2">
+    @if (loaded(); as article) {
+      @if (article.published) {
+        <a
+          [routerLink]="['/blog', article.slug]"
+          target="_blank"
+          class="rounded-full px-4 py-2 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
+          i18n="@@admin.viewOnSite"
+          >Zobacz na stronie</a
+        >
+      }
+    }
+    <a
+      routerLink="/admin/blog"
+      class="rounded-full px-4 py-2 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
+      i18n="@@admin.back"
+      >Wróć do listy</a
+    >
+  </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate class="mt-6 space-y-6">
+  <fieldset class="card grid gap-4 p-5 sm:grid-cols-2">
+    <legend class="sr-only" i18n="@@admin.sectionBasics">Podstawowe dane</legend>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldSlug">Adres strony (slug)</span>
+      <input formControlName="slug" class="field font-mono text-sm" />
+      @if (showError('slug')) {
+        <p class="field-error" i18n="@@admin.errorSlug">
+          Tylko małe litery, cyfry i myślniki (do 80 znaków).
+        </p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.colCategory">Kategoria</span>
+      <select formControlName="category" class="field">
+        @for (category of categories; track category) {
+          <option [value]="category">{{ categoryLabels[category] }}</option>
+        }
+      </select>
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldPublishedAt">Data publikacji</span>
+      <input type="date" formControlName="publishedAt" class="field" />
+      @if (showError('publishedAt')) {
+        <p class="field-error" i18n="@@admin.errorRequired">To pole jest wymagane.</p>
+      }
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.fieldCover">Zdjęcie (adres https lub /media/...)</span>
+      <div class="flex items-center gap-3">
+        <input formControlName="coverImage" class="field font-mono text-xs" />
+        @if (form.controls.coverImage.valid) {
+          <img
+            [src]="form.controls.coverImage.value"
+            alt=""
+            class="size-11 shrink-0 rounded-lg object-cover"
+          />
+        }
+      </div>
+      @if (showError('coverImage')) {
+        <p class="field-error" i18n="@@admin.errorCover">
+          Podaj adres zaczynający się od https:// albo plik z /media/ (webp, jpg, png).
+        </p>
+      }
+    </label>
+  </fieldset>
+
+  <fieldset class="card p-5">
+    <legend class="sr-only" i18n="@@admin.sectionArticleTexts">Treść</legend>
+    <app-admin-locale-tabs [(active)]="activeLocale" [invalid]="invalidLocales()" />
+    @for (locale of locales; track locale) {
+      @if (activeLocale() === locale) {
+        <div [formGroup]="form.controls.texts.controls[locale]" class="mt-4 space-y-4" role="tabpanel">
+          <label class="block">
+            <span class="field-label" i18n="@@admin.fieldArticleTitle">Tytuł</span>
+            <input
+              formControlName="title"
+              class="field"
+              [attr.lang]="locale"
+              [attr.maxlength]="limits.title"
+            />
+          </label>
+          <label class="block">
+            <span class="field-label" i18n="@@admin.fieldExcerpt"
+              >Wstęp (na liście artykułów i pod tytułem)</span
+            >
+            <textarea
+              formControlName="excerpt"
+              rows="3"
+              class="field"
+              [attr.lang]="locale"
+              [attr.maxlength]="limits.excerpt"
+            ></textarea>
+          </label>
+          <label class="block">
+            <span class="field-label" i18n="@@admin.fieldBody">Treść</span>
+            <textarea
+              formControlName="body"
+              rows="18"
+              class="field font-mono text-xs leading-relaxed"
+              [attr.lang]="locale"
+              [attr.maxlength]="limits.body"
+            ></textarea>
+            <span class="mt-1 block text-xs text-muted" i18n="@@admin.bodyHint"
+              >Akapity oddziel pustą linią. Śródtytuł zacznij od „## ”, punkt listy od „- ”.</span
+            >
+          </label>
+          @if (localeInvalid(locale)) {
+            <p class="field-error" i18n="@@admin.errorArticleTexts">
+              Uzupełnij tytuł, wstęp i treść w tym języku.
+            </p>
+          }
+        </div>
+      }
+    }
+  </fieldset>
+
+  <div class="card flex flex-wrap items-center justify-between gap-4 p-5">
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" formControlName="published" class="accent-bronze-500" />
+      <span i18n="@@admin.fieldArticlePublished">Opublikowany na stronie</span>
+    </label>
+    <button type="submit" class="btn-primary" [disabled]="saving() || (id() && !loaded())">
+      <span i18n="@@admin.save">Zapisz</span>
+    </button>
+  </div>
+  @if (submitted() && form.invalid) {
+    <p class="field-error text-right" i18n="@@admin.errorForm">Popraw zaznaczone pola.</p>
+  }
+</form>

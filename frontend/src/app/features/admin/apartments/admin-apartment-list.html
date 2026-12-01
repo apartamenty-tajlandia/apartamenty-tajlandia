@@ -53,14 +53,14 @@
             </td>
             <td class="px-4 py-3">
               @if (apartment.published) {
-                <span class="chip !bg-lagoon-500/10 !text-lagoon-700" i18n="@@admin.published"
+                <span class="chip !bg-bronze-500/10 !text-bronze-700" i18n="@@admin.published"
                   >Opublikowany</span
                 >
               } @else {
                 <span class="chip" i18n="@@admin.draft">Ukryty</span>
               }
               @if (apartment.featured) {
-                <span class="chip ml-1 !bg-coral-500/10 !text-coral-600" i18n="@@admin.featured"
+                <span class="chip ml-1 !bg-gold-500/10 !text-gold-700" i18n="@@admin.featured"
                   >Wyróżniony</span
                 >
               }
@@ -68,13 +68,13 @@
             <td class="px-4 py-3 text-right whitespace-nowrap">
               <a
                 [routerLink]="[apartment.id]"
-                class="rounded-full px-3 py-1.5 font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+                class="rounded-full px-3 py-1.5 font-semibold text-bronze-600 hover:bg-bronze-500/10"
                 i18n="@@admin.edit"
                 >Edytuj</a
               >
               <button
                 type="button"
-                class="rounded-full px-3 py-1.5 font-semibold text-coral-600 hover:bg-coral-500/10 disabled:opacity-40"
+                class="rounded-full px-3 py-1.5 font-semibold text-danger-600 hover:bg-danger-500/10 disabled:opacity-40"
                 [disabled]="deleting() !== null"
                 (click)="remove(apartment)"
                 i18n="@@admin.delete"

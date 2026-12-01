@@ -1,4 +1,5 @@
 import { Apartment, ApartmentSummary } from '../../core/models/apartment.model';
+import { Article, ArticleSummary } from '../../core/models/article.model';
 import { InquiryRequest } from '../../core/models/inquiry.model';
 
 export interface AdminApartment extends Apartment {
@@ -14,6 +15,25 @@ export type ApartmentInput = Omit<
 >;
 
 export interface AdminApartmentRow extends ApartmentSummary {
+  published: boolean;
+  version: number;
+  updatedAt: string;
+}
+
+export interface AdminArticle extends Article {
+  published: boolean;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** `readMinutes` is computed by the server from the Polish body. */
+export type ArticleInput = Omit<
+  AdminArticle,
+  'id' | 'readMinutes' | 'version' | 'createdAt' | 'updatedAt'
+>;
+
+export interface AdminArticleRow extends ArticleSummary {
   published: boolean;
   version: number;
   updatedAt: string;

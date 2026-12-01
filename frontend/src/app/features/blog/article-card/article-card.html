@@ -1,0 +1,26 @@
+@let post = article();
+<article
+  class="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg"
+>
+  <a [routerLink]="['/blog', post.slug]" class="block aspect-[3/2] overflow-hidden">
+    <img
+      [src]="post.coverImage"
+      [alt]="post.title | loc"
+      loading="lazy"
+      class="size-full object-cover transition duration-500 group-hover:scale-105"
+    />
+  </a>
+  <div class="flex flex-1 flex-col p-5">
+    <p class="text-xs font-semibold tracking-wide text-bronze-600 uppercase">
+      {{ categoryLabels[post.category] }}
+    </p>
+    <h3 class="mt-1 text-lg leading-snug font-semibold">
+      <a [routerLink]="['/blog', post.slug]" class="hover:text-bronze-600">{{ post.title | loc }}</a>
+    </h3>
+    <p class="mt-2 text-sm leading-relaxed text-muted">{{ post.excerpt | loc }}</p>
+    <p class="mt-auto pt-4 text-xs text-muted">
+      {{ post.publishedAt | date: 'longDate' }} ·
+      <span i18n="@@blog.readMinutes">{{ post.readMinutes }} min czytania</span>
+    </p>
+  </div>
+</article>

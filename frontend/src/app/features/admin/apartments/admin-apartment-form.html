@@ -10,7 +10,7 @@
   </h2>
   <a
     routerLink="/admin/apartamenty"
-    class="rounded-full px-4 py-2 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+    class="rounded-full px-4 py-2 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
     i18n="@@admin.back"
     >Wróć do listy</a
   >
@@ -109,29 +109,7 @@
 
   <fieldset class="card p-5">
     <legend class="sr-only" i18n="@@admin.sectionTexts">Opisy</legend>
-    <div class="flex flex-wrap gap-2" role="tablist">
-      @for (locale of locales; track locale) {
-        <button
-          type="button"
-          role="tab"
-          class="rounded-full px-3 py-1.5 text-sm font-medium transition"
-          [class]="
-            activeLocale() === locale
-              ? 'bg-lagoon-500 text-white'
-              : localeInvalid(locale)
-                ? 'bg-coral-500/10 text-coral-600'
-                : 'bg-sand-100 hover:bg-sand-200'
-          "
-          [attr.aria-selected]="activeLocale() === locale"
-          (click)="activeLocale.set(locale)"
-        >
-          {{ localeNames[locale] }}{{ requiredLocales.includes(locale) ? ' *' : '' }}
-        </button>
-      }
-    </div>
-    <p class="mt-2 text-xs text-muted" i18n="@@admin.textsHint">
-      Polski i angielski są wymagane. Gdy brakuje innego języka, strona pokaże tekst angielski.
-    </p>
+    <app-admin-locale-tabs [(active)]="activeLocale" [invalid]="invalidLocales()" />
     @for (locale of locales; track locale) {
       @if (activeLocale() === locale) {
         <div [formGroup]="form.controls.texts.controls[locale]" class="mt-4 space-y-4" role="tabpanel">
@@ -213,7 +191,7 @@
     <div formGroupName="amenities" class="grid gap-2 sm:grid-cols-3">
       @for (amenity of amenityIds; track amenity) {
         <label class="flex items-center gap-2 text-sm">
-          <input type="checkbox" [formControlName]="amenity" class="accent-lagoon-500" />
+          <input type="checkbox" [formControlName]="amenity" class="accent-bronze-500" />
           {{ amenityLabels[amenity] }}
         </label>
       }
@@ -246,11 +224,11 @@
   <div class="card flex flex-wrap items-center justify-between gap-4 p-5">
     <div class="flex flex-wrap gap-6 text-sm">
       <label class="flex items-center gap-2">
-        <input type="checkbox" formControlName="published" class="accent-lagoon-500" />
+        <input type="checkbox" formControlName="published" class="accent-bronze-500" />
         <span i18n="@@admin.fieldPublished">Opublikowana na stronie</span>
       </label>
       <label class="flex items-center gap-2">
-        <input type="checkbox" formControlName="featured" class="accent-lagoon-500" />
+        <input type="checkbox" formControlName="featured" class="accent-bronze-500" />
         <span i18n="@@admin.fieldFeatured">Wyróżniona na stronie głównej</span>
       </label>
     </div>

@@ -4,24 +4,30 @@
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Fraunces', ui-serif, Georgia, serif;
 
-  --color-sand-50: #fffbf5;
-  --color-sand-100: #fbf4ea;
-  --color-sand-200: #f3e6d3;
-  --color-sand-300: #e8d4b8;
+  --color-sand-50: #fbf8f3;
+  --color-sand-100: #f4ede2;
+  --color-sand-200: #e8dccb;
+  --color-sand-300: #d9c6aa;
 
-  --color-coral-400: #f08a5d;
-  --color-coral-500: #e8693a;
-  --color-coral-600: #d0542a;
+  /* 400 on dark backgrounds, 500 for fills, 600 for large text, 700 for small text on light backgrounds. */
+  --color-gold-400: #e2c47f;
+  --color-gold-500: #c9a35a;
+  --color-gold-600: #b08a43;
+  --color-gold-700: #8a6a2f;
 
-  --color-lagoon-500: #13897a;
-  --color-lagoon-600: #0f7266;
-  --color-lagoon-700: #0d5d54;
+  --color-bronze-500: #8a6240;
+  --color-bronze-600: #73502f;
+  --color-bronze-700: #5e4126;
 
-  --color-jungle-800: #0e3f39;
-  --color-jungle-900: #0a302b;
+  --color-espresso-800: #2b1e16;
+  --color-espresso-900: #1e150f;
 
-  --color-ink: #1f2a28;
-  --color-muted: #6b7471;
+  /* Errors and destructive actions. */
+  --color-danger-500: #c2452d;
+  --color-danger-600: #a8391f;
+
+  --color-ink: #2a201a;
+  --color-muted: #76695e;
 }
 
 @layer base {
@@ -46,11 +52,11 @@
   }
 
   .eyebrow {
-    @apply text-xs font-semibold tracking-[0.18em] text-coral-500 uppercase;
+    @apply text-xs font-semibold tracking-[0.18em] text-gold-700 uppercase;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-coral-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-coral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral-500 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 px-5 py-2.5 text-sm font-semibold text-espresso-800 shadow-sm transition hover:bg-gold-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-secondary {
@@ -66,14 +72,14 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-sand-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-lagoon-500 focus:ring-2 focus:ring-lagoon-500/20 focus:outline-none;
+    @apply w-full rounded-xl border border-sand-300 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-bronze-500 focus:ring-2 focus:ring-bronze-500/20 focus:outline-none;
   }
 
   .field-error {
-    @apply mt-1 text-xs text-coral-600;
+    @apply mt-1 text-xs text-danger-600;
   }
 
   .card {
-    @apply rounded-2xl border border-sand-200 bg-white shadow-[0_1px_2px_rgba(31,42,40,0.04),0_8px_24px_-12px_rgba(31,42,40,0.12)];
+    @apply rounded-2xl border border-sand-200 bg-white shadow-[0_1px_2px_rgba(42,32,26,0.04),0_8px_24px_-12px_rgba(42,32,26,0.12)];
   }
 }

@@ -35,10 +35,10 @@ export const PROJECT = {
   buildings: 4,
   floors: 8,
   heroImage: `${MEDIA}/facade.webp`,
-  aboutImage: `${MEDIA}/rooftop-pool.webp`,
   aerialImage: `${MEDIA}/birdseye.webp`,
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Ever+Prime+Residences+Karon+Phuket',
+  mapEmbedUrl: 'https://www.google.com/maps?q=Ever+Prime+Residences+Karon+Phuket&z=15&output=embed',
   facilities: Object.values(FACILITY),
+  /** The first photo illustrates the about section; the gallery grid shows the rest. */
   photos: [
     { src: `${MEDIA}/rooftop-pool.webp`, caption: FACILITY.rooftopPool },
     { src: `${MEDIA}/pool.webp`, caption: FACILITY.lapPools },
@@ -53,7 +53,7 @@ export const PROJECT = {
       wide: true,
     },
     { src: `${MEDIA}/lobby.webp`, caption: FACILITY.lobby },
-    { src: `${MEDIA}/fitness.webp`, caption: FACILITY.fitness },
+    { src: `${MEDIA}/fitness.webp`, caption: FACILITY.fitness, wide: true },
     { src: `${MEDIA}/sauna.webp`, caption: FACILITY.sauna },
     { src: `${MEDIA}/wellness-lounge.webp`, caption: FACILITY.wellnessLounge },
     { src: `${MEDIA}/spa.webp`, caption: FACILITY.spa },

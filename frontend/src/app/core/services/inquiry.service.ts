@@ -16,7 +16,7 @@ export class InquiryService {
       withRequestDialog({
         loadingTitle: $localize`:@@dialog.loadingTitle:Wysyłamy zapytanie…`,
         successTitle: $localize`:@@dialog.successTitle:Dziękujemy!`,
-        successText: $localize`:@@dialog.successText:Zapytanie dotarło. Odpowiemy w ciągu 24 godzin na podany e-mail lub WhatsApp.`,
+        successText: $localize`:@@dialog.successText:Zapytanie dotarło. Odpowiemy na podany e-mail lub WhatsApp.`,
         errorTitle: $localize`:@@dialog.errorTitle:Nie udało się wysłać`,
       }),
     );

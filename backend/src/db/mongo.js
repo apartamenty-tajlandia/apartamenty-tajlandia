@@ -30,6 +30,12 @@ export async function ensureIndexes(db) {
       { key: { published: 1, project: 1, price: 1 }, name: 'pub_project_price' },
       { key: { updatedAt: -1 }, name: 'updated' },
     ]),
+    db.collection('articles').createIndexes([
+      { key: { slug: 1 }, name: 'slug_unique', unique: true },
+      { key: { published: 1, publishedAt: -1, _id: -1 }, name: 'pub_newest' },
+      { key: { published: 1, category: 1, publishedAt: -1, _id: -1 }, name: 'pub_category_newest' },
+      { key: { updatedAt: -1 }, name: 'updated' },
+    ]),
     db.collection('cities').createIndexes([{ key: { sortOrder: 1 }, name: 'sort_order' }]),
     db.collection('inquiries').createIndexes([
       { key: { createdAt: -1 }, name: 'created' },

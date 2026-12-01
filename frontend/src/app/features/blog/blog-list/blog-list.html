@@ -1,0 +1,73 @@
+<section class="container-page pt-10">
+  <p class="eyebrow" i18n="@@blog.eyebrow">Blog</p>
+  <h1 class="mt-2 text-4xl font-semibold" i18n="@@blog.title">Ciekawostki o Tajlandii i Phuket</h1>
+  <p class="mt-2 max-w-2xl text-muted" i18n="@@blog.subtitle">
+    Plaże, pogoda, koszty życia i zakup nieruchomości przez cudzoziemców.
+  </p>
+
+  <nav class="mt-6 flex flex-wrap gap-2" i18n-aria-label="@@blog.categories" aria-label="Kategorie">
+    <a
+      [routerLink]="[]"
+      [queryParams]="{ kategoria: null }"
+      class="rounded-full px-3 py-1.5 text-sm transition"
+      [class]="chipClass(undefined)"
+      [attr.aria-current]="category() === undefined ? 'page' : null"
+      i18n="@@blog.allCategories"
+      >Wszystkie</a
+    >
+    @for (option of categories; track option) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ kategoria: option }"
+        class="rounded-full px-3 py-1.5 text-sm transition"
+        [class]="chipClass(option)"
+        [attr.aria-current]="category() === option ? 'page' : null"
+        >{{ categoryLabels[option] }}</a
+      >
+    }
+  </nav>
+</section>
+
+<section class="container-page mt-8">
+  @if (results(); as list) {
+    @if (list.items.length) {
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (article of list.items; track article.id) {
+          <app-article-card [article]="article" />
+        }
+      </div>
+      @if (hasMore()) {
+        <div class="mt-8 flex justify-center">
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="loadingMore()"
+            (click)="showMore()"
+            i18n="@@list.showMore"
+          >
+            Pokaż więcej
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="card px-6 py-16 text-center">
+        <p class="font-serif text-xl font-semibold" i18n="@@blog.emptyTitle">
+          Nie ma jeszcze artykułów w tej kategorii
+        </p>
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ kategoria: null }"
+          class="btn-primary mt-5"
+          i18n="@@blog.showAll"
+          >Pokaż wszystkie artykuły</a
+        >
+      </div>
+    }
+  } @else {
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      @for (placeholder of [1, 2, 3]; track placeholder) {
+        <div class="card h-96 animate-pulse bg-sand-100"></div>
+      }
+    </div>
+  }
+</section>

@@ -1,13 +1,14 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { limiter } from '../middleware/rate-limit.js';
-import { ConflictError } from '../repositories/apartments.js';
+import { ConflictError } from '../repositories/common.js';
 import {
   adminListQuerySchema,
   apartmentIdSchema,
   apartmentInputSchema,
   apartmentUpdateSchema,
 } from '../validation/apartment.js';
+import { articleIdSchema, articleInputSchema, articleUpdateSchema } from '../validation/article.js';
 import { validationError } from '../validation/common.js';
 import {
   inquiryIdSchema,
@@ -17,7 +18,7 @@ import {
 
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
 
-export function createAdminRouter({ auth, apartments, cities, inquiries }) {
+export function createAdminRouter({ auth, apartments, articles, cities, inquiries }) {
   const router = Router();
 
   router.use((_req, res, next) => {
@@ -87,6 +88,45 @@ export function createAdminRouter({ auth, apartments, cities, inquiries }) {
   router.delete('/apartments/:id', writeLimiter, async (req, res) => {
     const id = apartmentIdSchema.safeParse(req.params.id);
     if (!id.success || !(await apartments.remove(id.data))) return notFound(res);
+    res.json({ ok: true });
+  });
+
+  router.get('/articles', async (req, res) => {
+    const parsed = adminListQuerySchema.safeParse(req.query);
+    if (!parsed.success) return validationError(res, parsed.error);
+    res.json(await articles.adminList(parsed.data));
+  });
+
+  router.get('/articles/:id', async (req, res) => {
+    const id = articleIdSchema.safeParse(req.params.id);
+    const article = id.success ? await articles.adminGet(id.data) : null;
+    if (!article) return notFound(res);
+    res.json(article);
+  });
+
+  router.post('/articles', writeLimiter, async (req, res) => {
+    const parsed = articleInputSchema.safeParse(req.body);
+    if (!parsed.success) return validationError(res, parsed.error);
+    await respondWithConflicts(res, async () => {
+      res.status(201).json(await articles.create(parsed.data));
+    });
+  });
+
+  router.put('/articles/:id', writeLimiter, async (req, res) => {
+    const id = articleIdSchema.safeParse(req.params.id);
+    if (!id.success) return notFound(res);
+    const parsed = articleUpdateSchema.safeParse(req.body);
+    if (!parsed.success) return validationError(res, parsed.error);
+    await respondWithConflicts(res, async () => {
+      const updated = await articles.update(id.data, parsed.data);
+      if (!updated) return notFound(res);
+      res.json(updated);
+    });
+  });
+
+  router.delete('/articles/:id', writeLimiter, async (req, res) => {
+    const id = articleIdSchema.safeParse(req.params.id);
+    if (!id.success || !(await articles.remove(id.data))) return notFound(res);
     res.json({ ok: true });
   });
 

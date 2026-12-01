@@ -119,8 +119,8 @@ const ERROR_CODES: Record<string, string> = {
   invalid_credentials: $localize`:@@error.invalidCredentials:Nieprawidłowe hasło.`,
   unauthorized: $localize`:@@error.sessionExpired:Sesja wygasła. Zaloguj się ponownie.`,
   admin_disabled: $localize`:@@error.adminDisabled:Panel administracyjny jest wyłączony na serwerze.`,
-  version_conflict: $localize`:@@error.versionConflict:Ktoś w międzyczasie zapisał zmiany w tej ofercie. Odśwież stronę i wprowadź zmiany ponownie.`,
-  slug_taken: $localize`:@@error.slugTaken:Oferta o takim adresie (slug) już istnieje.`,
+  version_conflict: $localize`:@@error.versionConflict:Ktoś w międzyczasie zapisał tu zmiany. Odśwież stronę i wprowadź zmiany ponownie.`,
+  slug_taken: $localize`:@@error.slugTaken:Ten adres (slug) jest już zajęty. Wpisz inny.`,
   unknown_city: $localize`:@@error.unknownCity:Wybrane miasto nie istnieje.`,
   not_found: $localize`:@@error.notFound:Nie znaleziono danych. Mogły zostać usunięte.`,
 };

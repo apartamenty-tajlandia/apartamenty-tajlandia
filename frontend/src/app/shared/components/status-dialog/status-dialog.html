@@ -1,7 +1,7 @@
 @let v = view();
 <dialog
   #dialog
-  class="m-auto w-[min(92vw,26rem)] rounded-2xl bg-white p-0 text-ink shadow-2xl backdrop:bg-jungle-900/50 backdrop:backdrop-blur-sm"
+  class="m-auto w-[min(92vw,26rem)] rounded-2xl bg-white p-0 text-ink shadow-2xl backdrop:bg-espresso-900/50 backdrop:backdrop-blur-sm"
   aria-live="polite"
   (cancel)="onCancel($event)"
 >
@@ -9,7 +9,7 @@
     @switch (v.state) {
       @case ('loading') {
         <span
-          class="size-12 animate-spin rounded-full border-4 border-sand-200 border-t-coral-500"
+          class="size-12 animate-spin rounded-full border-4 border-sand-200 border-t-gold-500"
           role="progressbar"
         ></span>
         <p class="mt-5 font-serif text-xl font-semibold">{{ v.loadingTitle }}</p>
@@ -19,7 +19,7 @@
       }
       @case ('success') {
         <span
-          class="flex size-12 items-center justify-center rounded-full bg-lagoon-500/10 text-lagoon-600"
+          class="flex size-12 items-center justify-center rounded-full bg-bronze-500/10 text-bronze-600"
         >
           <app-icon name="check" [size]="26" />
         </span>
@@ -30,7 +30,7 @@
       }
       @case ('error') {
         <span
-          class="flex size-12 items-center justify-center rounded-full bg-coral-500/10 text-coral-600"
+          class="flex size-12 items-center justify-center rounded-full bg-danger-500/10 text-danger-600"
         >
           <app-icon name="close" [size]="26" />
         </span>
@@ -57,7 +57,7 @@
           type="button"
           [class]="
             v.retryable
-              ? 'rounded-full px-5 py-2.5 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10'
+              ? 'rounded-full px-5 py-2.5 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10'
               : 'btn-primary'
           "
           (click)="closed.emit()"

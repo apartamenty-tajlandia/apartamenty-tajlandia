@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, exhaustMap, finalize, map, startWith, switchMap } from 'rxjs';
+import { Subject, map, switchMap } from 'rxjs';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
 import {
   OWNERSHIP_LABELS,
@@ -12,7 +12,6 @@ import {
 import {
   APARTMENT_SORTS,
   ApartmentFilter,
-  ApartmentSummary,
   LISTING_STATUSES,
   OWNERSHIP_TYPES,
   PRICE_STEPS,
@@ -22,6 +21,7 @@ import {
   fromListQueryParams,
   toListQueryParams,
 } from '../../../core/utils/apartment-query-params';
+import { accumulatePages } from '../../../core/utils/load-more';
 
 @Component({
   selector: 'app-apartment-list',
@@ -57,29 +57,16 @@ export class ApartmentListComponent {
   private readonly loadMore$ = new Subject<void>();
   protected readonly loadingMore = signal(false);
 
-  /** A new filter restarts from page 1; "show more" appends the next page, ignoring double clicks. */
+  /** A new filter restarts from page 1. */
   protected readonly results = toSignal(
     this.filter$.pipe(
-      switchMap((filter) => {
-        let loaded: { items: ApartmentSummary[]; total: number; page: number } | undefined;
-        return this.loadMore$.pipe(
-          startWith(undefined),
-          exhaustMap(() => {
-            this.loadingMore.set(Boolean(loaded));
-            return this.repository
-              .search(filter, (loaded?.page ?? 0) + 1)
-              .pipe(finalize(() => this.loadingMore.set(false)));
-          }),
-          map((page) => {
-            loaded = {
-              items: [...(loaded?.items ?? []), ...page.items],
-              total: page.total,
-              page: page.page,
-            };
-            return loaded;
-          }),
-        );
-      }),
+      switchMap((filter) =>
+        accumulatePages(
+          (page) => this.repository.search(filter, page),
+          this.loadMore$,
+          this.loadingMore,
+        ),
+      ),
     ),
   );
   protected readonly hasMore = computed(() => {

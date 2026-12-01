@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cityId, objectId, page, slug } from './common.js';
+import { cityId, localized, objectId, page, slug } from './common.js';
 
 export const LOCALES = ['pl', 'en', 'ru', 'de', 'zh'];
 
@@ -28,16 +28,6 @@ export const AMENITIES = [
 export const SORTS = ['recommended', 'price-asc', 'price-desc', 'newest', 'yield'];
 
 const MAX_PRICE_USD = 1_000_000_000;
-
-/** Polish and English are required; the other languages fall back to English on the site. */
-const localized = (max) =>
-  z.object({
-    pl: z.string().trim().min(1).max(max),
-    en: z.string().trim().min(1).max(max),
-    ru: z.string().trim().max(max).default(''),
-    de: z.string().trim().max(max).default(''),
-    zh: z.string().trim().max(max).default(''),
-  });
 
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'invalid_month');
 const percent = z.number().min(0).max(30).nullable().default(null);

@@ -1,0 +1,89 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <label class="relative w-full max-w-xs">
+    <span class="sr-only" i18n="@@admin.searchLabel">Szukaj po adresie (slug)</span>
+    <input
+      #q
+      type="search"
+      class="field pl-9"
+      i18n-placeholder="@@admin.searchArticlePlaceholder"
+      placeholder="Szukaj po adresie, np. plaze"
+      (input)="search(q.value)"
+    />
+    <app-icon name="search" [size]="16" class="absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+  </label>
+  <a routerLink="nowy" class="btn-primary">
+    <app-icon name="plus" [size]="16" />
+    <span i18n="@@admin.addArticle">Dodaj artykuł</span>
+  </a>
+</div>
+
+@if (result(); as list) {
+  <div class="card mt-4 overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-sand-200 text-xs text-muted uppercase">
+        <tr>
+          <th class="px-4 py-3" i18n="@@admin.colArticle">Artykuł</th>
+          <th class="px-4 py-3" i18n="@@admin.colCategory">Kategoria</th>
+          <th class="px-4 py-3" i18n="@@admin.colPublishedAt">Data</th>
+          <th class="px-4 py-3" i18n="@@admin.colStatus">Status</th>
+          <th class="px-4 py-3"><span class="sr-only" i18n="@@admin.colActions">Akcje</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (article of list.items; track article.id) {
+          <tr class="border-b border-sand-100 last:border-0">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-3">
+                <img
+                  [src]="article.coverImage"
+                  alt=""
+                  class="size-12 shrink-0 rounded-lg object-cover"
+                  loading="lazy"
+                />
+                <div>
+                  <p class="font-semibold">{{ article.title.pl }}</p>
+                  <p class="text-xs text-muted">{{ article.slug }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3">{{ categoryLabels[article.category] }}</td>
+            <td class="px-4 py-3 whitespace-nowrap">{{ article.publishedAt | date: 'mediumDate' }}</td>
+            <td class="px-4 py-3">
+              @if (article.published) {
+                <span class="chip !bg-bronze-500/10 !text-bronze-700" i18n="@@admin.published"
+                  >Opublikowany</span
+                >
+              } @else {
+                <span class="chip" i18n="@@admin.draft">Ukryty</span>
+              }
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap">
+              <a
+                [routerLink]="[article.id]"
+                class="rounded-full px-3 py-1.5 font-semibold text-bronze-600 hover:bg-bronze-500/10"
+                i18n="@@admin.edit"
+                >Edytuj</a
+              >
+              <button
+                type="button"
+                class="rounded-full px-3 py-1.5 font-semibold text-danger-600 hover:bg-danger-500/10 disabled:opacity-40"
+                [disabled]="deleting() !== null"
+                (click)="remove(article)"
+                i18n="@@admin.delete"
+              >
+                Usuń
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="px-4 py-10 text-center text-muted" i18n="@@admin.noArticles">
+              Brak artykułów.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-admin-pager [page]="page" [total]="list.total" [limit]="limit" (pageChange)="goTo($event)" />
+}

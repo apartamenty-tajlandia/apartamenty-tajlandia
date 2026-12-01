@@ -15,7 +15,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         <a routerLink="/" class="btn-primary" i18n="@@nav.home">Strona główna</a>
         <a
           routerLink="/apartamenty"
-          class="rounded-full px-5 py-2.5 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+          class="rounded-full px-5 py-2.5 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
           i18n="@@nav.apartments"
           >Oferty</a
         >

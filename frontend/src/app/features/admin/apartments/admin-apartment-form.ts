@@ -18,7 +18,6 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EMPTY, catchError, finalize } from 'rxjs';
-import { LOCALE_NAMES } from '../../../core/config/site.config';
 import {
   AMENITY_LABELS,
   OWNERSHIP_LABELS,
@@ -38,14 +37,13 @@ import {
   PropertyType,
   ListingStatus,
 } from '../../../core/models/apartment.model';
+import { SLUG_PATTERN, slugify } from '../../../core/utils/slugify';
 import { AdminApiService } from '../admin-api.service';
 import { AdminApartment, ApartmentInput } from '../admin.model';
+import { REQUIRED_LOCALES } from '../locale-tabs/admin-locale-tabs';
 
-const SLUG_PATTERN = /^[a-z0-9-]{1,80}$/;
 const HTTPS_URL = /^https:\/\/\S+$/;
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-/** The site falls back to English for the other languages. */
-const REQUIRED_LOCALES: readonly AppLocale[] = ['pl', 'en'];
 const FALLBACK_ORDER: readonly AppLocale[] = ['en', 'pl', 'de', 'ru', 'zh'];
 
 type LocaleTexts = FormGroup<{ headline: FormControl<string>; description: FormControl<string> }>;
@@ -66,8 +64,6 @@ export class AdminApartmentFormComponent implements OnInit {
   readonly id = input<string>();
 
   protected readonly locales = APP_LOCALES;
-  protected readonly localeNames = LOCALE_NAMES;
-  protected readonly requiredLocales = REQUIRED_LOCALES;
   protected readonly propertyTypes = PROPERTY_TYPES;
   protected readonly ownershipTypes = OWNERSHIP_TYPES;
   protected readonly statuses = LISTING_STATUSES;
@@ -151,6 +147,10 @@ export class AdminApartmentFormComponent implements OnInit {
 
   protected localeInvalid(locale: AppLocale): boolean {
     return this.form.controls.texts.controls[locale].invalid && this.submitted();
+  }
+
+  protected invalidLocales(): AppLocale[] {
+    return APP_LOCALES.filter((locale) => this.localeInvalid(locale));
   }
 
   protected save(): void {
@@ -325,15 +325,4 @@ function joinParagraphs(paragraphs: LocalizedText[], locale: AppLocale): string 
     .map((paragraph) => paragraph[locale])
     .filter(Boolean)
     .join('\n\n');
-}
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/ł/g, 'l')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
 }

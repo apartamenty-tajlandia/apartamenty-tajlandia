@@ -9,15 +9,15 @@
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a routerLink="/" class="flex items-center gap-2.5" (click)="closeMenu()">
       <span
-        class="flex size-9 items-center justify-center rounded-full bg-coral-500 text-white shadow-sm"
+        class="flex size-9 items-center justify-center rounded-full bg-gold-500 text-white shadow-sm"
       >
-        <app-icon name="sun" [size]="20" />
+        <app-icon name="logo" [size]="20" />
       </span>
       <span class="leading-none">
         <span class="block font-serif text-lg font-semibold">Apartamenty</span>
         <span
           class="block text-[10px] font-semibold tracking-[0.35em] uppercase"
-          [class]="overlay() && !menuOpen() ? 'text-white/80' : 'text-lagoon-600'"
+          [class]="overlay() && !menuOpen() ? 'text-white/80' : 'text-bronze-600'"
           i18n="@@brand.country"
           >Tajlandia</span
         >
@@ -41,8 +41,15 @@
         routerLink="/apartamenty"
         routerLinkActive="!border-current"
         class="border-b-2 border-transparent py-1"
-        i18n="@@nav.apartments"
-        >Oferty</a
+        i18n="@@nav.offer"
+        >Oferta</a
+      >
+      <a
+        routerLink="/blog"
+        routerLinkActive="!border-current"
+        class="border-b-2 border-transparent py-1"
+        i18n="@@nav.blog"
+        >Blog</a
       >
       <a
         routerLink="/kontakt"
@@ -97,8 +104,15 @@
         routerLink="/apartamenty"
         class="rounded-lg px-2 py-2 hover:bg-sand-100"
         (click)="closeMenu()"
-        i18n="@@nav.apartments"
-        >Oferty</a
+        i18n="@@nav.offer"
+        >Oferta</a
+      >
+      <a
+        routerLink="/blog"
+        class="rounded-lg px-2 py-2 hover:bg-sand-100"
+        (click)="closeMenu()"
+        i18n="@@nav.blog"
+        >Blog</a
       >
       <a
         routerLink="/kontakt"

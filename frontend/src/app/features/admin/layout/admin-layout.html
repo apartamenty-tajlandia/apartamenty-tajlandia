@@ -6,7 +6,7 @@
     </div>
     <button
       type="button"
-      class="rounded-full px-4 py-2 text-sm font-semibold text-lagoon-600 hover:bg-lagoon-500/10"
+      class="rounded-full px-4 py-2 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10"
       (click)="logout()"
       i18n="@@admin.logout"
     >
@@ -21,14 +21,21 @@
   >
     <a
       routerLink="apartamenty"
-      routerLinkActive="!border-coral-500 text-ink"
+      routerLinkActive="!border-gold-500 text-ink"
       class="-mb-px border-b-2 border-transparent px-3 py-2 text-muted"
       i18n="@@nav.apartments"
       >Oferty</a
     >
     <a
+      routerLink="blog"
+      routerLinkActive="!border-gold-500 text-ink"
+      class="-mb-px border-b-2 border-transparent px-3 py-2 text-muted"
+      i18n="@@nav.blog"
+      >Blog</a
+    >
+    <a
       routerLink="zapytania"
-      routerLinkActive="!border-coral-500 text-ink"
+      routerLinkActive="!border-gold-500 text-ink"
       class="-mb-px border-b-2 border-transparent px-3 py-2 text-muted"
       i18n="@@admin.inquiries"
       >Zapytania</a
