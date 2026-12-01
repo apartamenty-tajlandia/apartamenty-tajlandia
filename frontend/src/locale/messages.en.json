@@ -258,7 +258,7 @@
     "project.heroSubtitle": "Modern condos on a hillside in Karon, 900 m from Kata Beach: sea and mountain views and a rooftop pool.",
     "project.heroUnits": "View apartments",
     "project.heroPrices": "Ask for the price list",
-    "project.factUnits": "residences in the project",
+    "project.factUnits": "apartments",
     "project.factFloors": "floors in each of the {$INTERPOLATION} buildings",
     "project.factBeach": "to Kata Beach",
     "project.factCompletion": "expected completion",
