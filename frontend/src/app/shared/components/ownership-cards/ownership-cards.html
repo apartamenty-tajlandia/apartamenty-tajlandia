@@ -1,0 +1,12 @@
+@for (card of cards(); track card.type) {
+  <div class="card flex gap-4 p-5">
+    <span
+      class="flex size-10 shrink-0 items-center justify-center rounded-full bg-bronze-500/10 text-bronze-600"
+      ><app-icon [name]="card.icon" [size]="18"
+    /></span>
+    <div>
+      <h3 class="font-sans text-base font-semibold">{{ card.label }}</h3>
+      <p class="mt-1 text-sm leading-relaxed text-muted">{{ card.hint }}</p>
+    </div>
+  </div>
+}

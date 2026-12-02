@@ -54,6 +54,9 @@
     <div class="mt-auto flex items-end justify-between pt-4">
       <p>
         <span class="block text-xl font-bold text-gold-600">{{ apt.price | price }}</span>
+        @if (apt.priceThb) {
+          <span class="block text-sm font-semibold text-ink">{{ apt.priceThb | price: 'THB' }}</span>
+        }
         <span class="text-xs text-muted">{{ apt.pricePerM2 | price }} / m²</span>
       </p>
       <a

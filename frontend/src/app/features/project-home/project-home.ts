@@ -4,7 +4,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { map } from 'rxjs';
 import { whatsappLink } from '../../core/config/site.config';
 import { ApartmentRepository } from '../../core/data/apartment-repository';
-import { OWNERSHIP_HINTS, OWNERSHIP_LABELS } from '../../core/i18n/listing-labels';
 import { ApartmentSummary } from '../../core/models/apartment.model';
 import { parseYearMonth } from '../../core/utils/date.utils';
 import { PROJECT } from './project.config';
@@ -24,8 +23,6 @@ export class ProjectHomeComponent {
   protected readonly galleryTiles = PROJECT.photos.slice(1);
   protected readonly photoUrls = PROJECT.photos.map((photo) => photo.src);
   protected readonly photoCaptions = PROJECT.photos.map((photo) => photo.caption);
-  protected readonly ownershipLabel = OWNERSHIP_LABELS['foreign-freehold'];
-  protected readonly ownershipHint = OWNERSHIP_HINTS['foreign-freehold'];
   protected readonly whatsappUrl = whatsappLink();
   // Angular blocks iframe URLs by default; this one is a constant from the project config.
   protected readonly mapUrl = inject(DomSanitizer).bypassSecurityTrustResourceUrl(

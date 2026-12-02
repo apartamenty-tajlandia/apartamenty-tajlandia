@@ -7,7 +7,6 @@ import { SITE_CONFIG } from '../../../core/config/site.config';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
 import {
   AMENITY_LABELS,
-  OWNERSHIP_HINTS,
   OWNERSHIP_LABELS,
   PROPERTY_TYPE_LABELS,
   STATUS_LABELS,
@@ -30,7 +29,6 @@ export class ApartmentDetailComponent {
   protected readonly amenityLabels = AMENITY_LABELS;
   protected readonly typeLabels = PROPERTY_TYPE_LABELS;
   protected readonly ownershipLabels = OWNERSHIP_LABELS;
-  protected readonly ownershipHints = OWNERSHIP_HINTS;
   protected readonly statusLabels = STATUS_LABELS;
 
   protected readonly apartment = toSignal<Apartment | undefined | null>(

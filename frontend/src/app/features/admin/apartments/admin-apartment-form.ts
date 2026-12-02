@@ -104,6 +104,7 @@ export class AdminApartmentFormComponent implements OnInit {
       areaM2: [50, [Validators.required, Validators.min(1)]],
       landAreaM2: [null as number | null, Validators.min(1)],
       price: [100_000, [Validators.required, Validators.min(1)]],
+      priceThb: [null as number | null, Validators.min(1)],
       guaranteedReturnPct: [null as number | null, [Validators.min(0), Validators.max(30)]],
       guaranteedReturnYears: [null as number | null, [Validators.min(1), Validators.max(30)]],
       projectedYieldPct: [null as number | null, [Validators.min(0), Validators.max(30)]],
@@ -214,6 +215,7 @@ export class AdminApartmentFormComponent implements OnInit {
       areaM2: apartment.areaM2,
       landAreaM2: apartment.landAreaM2,
       price: apartment.price,
+      priceThb: apartment.priceThb ?? null,
       guaranteedReturnPct: apartment.guaranteedReturnPct,
       guaranteedReturnYears: apartment.guaranteedReturnYears,
       projectedYieldPct: apartment.projectedYieldPct,
@@ -267,6 +269,7 @@ export class AdminApartmentFormComponent implements OnInit {
       areaM2: Number(value.areaM2),
       landAreaM2: optionalNumber(value.landAreaM2),
       price: Number(value.price),
+      priceThb: optionalNumber(value.priceThb),
       guaranteedReturnPct,
       guaranteedReturnYears:
         guaranteedReturnPct === null ? null : optionalNumber(value.guaranteedReturnYears),

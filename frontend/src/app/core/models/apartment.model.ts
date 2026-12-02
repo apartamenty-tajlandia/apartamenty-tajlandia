@@ -73,6 +73,8 @@ export interface Apartment {
   areaM2: number;
   landAreaM2: number | null;
   price: number;
+  /** Price from the developer's THB price list; missing on listings saved before it existed. */
+  priceThb?: number | null;
   pricePerM2: number;
   guaranteedReturnPct: number | null;
   guaranteedReturnYears: number | null;
@@ -101,6 +103,7 @@ export type ApartmentSummary = Pick<
   | 'bathrooms'
   | 'areaM2'
   | 'price'
+  | 'priceThb'
   | 'pricePerM2'
   | 'projectedYieldPct'
   | 'guaranteedReturnPct'

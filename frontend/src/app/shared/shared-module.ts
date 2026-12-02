@@ -7,6 +7,7 @@ import { FooterComponent } from './components/footer/footer';
 import { HeaderComponent } from './components/header/header';
 import { IconComponent } from './components/icon/icon';
 import { InquiryFormComponent } from './components/inquiry-form/inquiry-form';
+import { OwnershipCardsComponent } from './components/ownership-cards/ownership-cards';
 import { PhotoGalleryComponent } from './components/photo-gallery/photo-gallery';
 import { StatusDialogComponent } from './components/status-dialog/status-dialog';
 import { LocalizePipe } from './pipes/localize-pipe';
@@ -18,6 +19,7 @@ const DECLARATIONS = [
   HeaderComponent,
   IconComponent,
   InquiryFormComponent,
+  OwnershipCardsComponent,
   PhotoGalleryComponent,
   StatusDialogComponent,
   LocalizePipe,
