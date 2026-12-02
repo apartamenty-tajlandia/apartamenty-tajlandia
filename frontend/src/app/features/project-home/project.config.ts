@@ -1,4 +1,6 @@
 import { ELEMENT } from './element.config';
+import { TREES } from './trees.config';
+import { OwnershipType } from '../../core/models/apartment.model';
 
 /** Root-relative so one copy serves every language (see `vercel.json`). */
 const MEDIA = '/media/ever-prime/project';
@@ -43,6 +45,7 @@ export const PROJECT = {
   units: 492,
   buildings: 4,
   floors: 8,
+  ownership: 'foreign-freehold' as const,
   beachLabel: $localize`:@@project.factBeach:do plaży Kata`,
   beachValue: '900 m',
   aboutTitle: $localize`:@@project.aboutTitle:Ponad zgiełkiem, w samym sercu Karon`,
@@ -104,7 +107,8 @@ export interface ProjectContent {
   completionLabel: string | null;
   units: number;
   buildings: number;
-  floors: number;
+  floors: number | string;
+  ownership: OwnershipType;
   beachLabel: string;
   beachValue: string;
   aboutTitle: string;
@@ -122,4 +126,4 @@ export interface ProjectContent {
 }
 
 /** Home page slides, in order. */
-export const PROJECTS: ProjectContent[] = [PROJECT, ELEMENT];
+export const PROJECTS: ProjectContent[] = [PROJECT, ELEMENT, TREES];

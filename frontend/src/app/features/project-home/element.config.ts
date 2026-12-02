@@ -33,6 +33,7 @@ export const ELEMENT = {
   units: 278,
   buildings: 4,
   floors: 7,
+  ownership: 'foreign-freehold' as const,
   beachLabel: $localize`:@@project.element.beach:do plaży Kamala`,
   beachValue: '5 min',
   aboutTitle: $localize`:@@project.element.aboutTitle:Spokojna elegancja między plażą a górami`,
