@@ -28,6 +28,7 @@ export const AMENITIES = [
 export const SORTS = ['recommended', 'price-asc', 'price-desc', 'newest', 'yield'];
 
 const MAX_PRICE_USD = 1_000_000_000;
+const MAX_PRICE_THB = 50_000_000_000;
 
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'invalid_month');
 const percent = z.number().min(0).max(30).nullable().default(null);
@@ -53,6 +54,8 @@ export const apartmentInputSchema = z
     areaM2: z.number().int().min(1).max(1_000_000),
     landAreaM2: z.number().int().min(1).max(10_000_000).nullable().default(null),
     price: z.number().int().min(1).max(MAX_PRICE_USD),
+    /** The developer's price list price, shown next to USD; filters and sorting use `price`. */
+    priceThb: z.number().int().min(1).max(MAX_PRICE_THB).nullable().default(null),
     guaranteedReturnPct: percent,
     guaranteedReturnYears: z.number().int().min(1).max(30).nullable().default(null),
     projectedYieldPct: percent,

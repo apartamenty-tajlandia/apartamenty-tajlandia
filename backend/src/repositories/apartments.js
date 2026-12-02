@@ -32,6 +32,7 @@ const SUMMARY_PROJECTION = {
   bathrooms: 1,
   areaM2: 1,
   price: 1,
+  priceThb: 1,
   pricePerM2: 1,
   projectedYieldPct: 1,
   guaranteedReturnPct: 1,
