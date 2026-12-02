@@ -78,8 +78,10 @@ export class ProjectHomeComponent {
   }
 
   protected go(next: number): void {
-    if (next < 0 || next >= this.slides.length || next === this.slide()) return;
-    this.slide.set(next);
+    const count = this.slides.length;
+    const index = (next + count) % count;
+    if (index === this.slide()) return;
+    this.slide.set(index);
     this.syncFrame();
     scrollTo({ top: 0, behavior: 'smooth' });
   }

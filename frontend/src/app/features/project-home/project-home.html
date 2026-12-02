@@ -21,7 +21,7 @@
             class="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black/40 to-transparent"
           ></div>
 
-          <div class="container-page max-xl:pl-20">
+          <div class="container-page !pl-28 sm:!pl-36">
             <h1 class="max-w-3xl text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
               {{ item.project.titleLead }}
               <span class="text-gold-400">{{ item.project.titleAccent }}</span>
@@ -210,28 +210,24 @@
   </div>
 </div>
 
-@if (slide() > 0) {
-  <button
-    type="button"
-    class="fixed top-1/2 left-3 z-30 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-espresso-900 shadow-lg backdrop-blur transition hover:bg-white sm:left-5 sm:size-12"
-    (click)="go(slide() - 1)"
-    i18n-aria-label="@@project.previous"
-    aria-label="Poprzedni projekt"
-  >
-    <app-icon name="chevron-left" [size]="22" />
-  </button>
-}
-@if (slide() < slides.length - 1) {
-  <button
-    type="button"
-    class="fixed top-1/2 right-3 z-30 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-espresso-900 shadow-lg backdrop-blur transition hover:bg-white sm:right-5 sm:size-12"
-    (click)="go(slide() + 1)"
-    i18n-aria-label="@@project.next"
-    aria-label="Następny projekt"
-  >
-    <app-icon name="chevron-right" [size]="22" />
-  </button>
-}
+<button
+  type="button"
+  class="fixed top-1/2 left-3 z-30 flex size-16 -translate-y-1/2 items-center justify-center rounded-full bg-gold-500 text-espresso-900 shadow-2xl ring-4 ring-white transition hover:bg-gold-400 sm:left-5 sm:size-20"
+  (click)="go(slide() - 1)"
+  i18n-aria-label="@@project.previous"
+  aria-label="Poprzedni projekt"
+>
+  <app-icon name="chevron-left" [size]="36" />
+</button>
+<button
+  type="button"
+  class="fixed top-1/2 right-3 z-30 flex size-16 -translate-y-1/2 items-center justify-center rounded-full bg-gold-500 text-espresso-900 shadow-2xl ring-4 ring-white transition hover:bg-gold-400 sm:right-5 sm:size-20"
+  (click)="go(slide() + 1)"
+  i18n-aria-label="@@project.next"
+  aria-label="Następny projekt"
+>
+  <app-icon name="chevron-right" [size]="36" />
+</button>
 
 <section class="container-page pt-20">
   <div
