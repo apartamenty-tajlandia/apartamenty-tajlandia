@@ -1,212 +1,237 @@
-<section
-  class="relative isolate flex min-h-[620px] items-end overflow-hidden pt-28 pb-24 text-white sm:min-h-[680px] sm:items-center"
->
-  <img
-    [src]="project.heroImage"
-    alt=""
-    class="absolute inset-0 -z-10 size-full object-cover"
-    fetchpriority="high"
-  />
+<div class="overflow-hidden" [style.height.px]="frameHeight()">
   <div
-    class="absolute inset-0 -z-10 bg-gradient-to-r from-espresso-900/90 via-espresso-900/65 to-espresso-900/10"
-  ></div>
-  <div
-    class="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black/40 to-transparent"
-  ></div>
+    class="flex items-start transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+    [style.transform]="'translateX(-' + slide() * 100 + '%)'"
+  >
+    @for (item of slides; track item.project.name; let index = $index) {
+      <div #panel class="w-full shrink-0">
+        <section
+          class="relative isolate flex min-h-[620px] items-end overflow-hidden pt-28 pb-24 text-white sm:min-h-[680px] sm:items-center"
+        >
+          <img
+            [src]="item.project.heroImage"
+            alt=""
+            class="absolute inset-0 -z-10 size-full object-cover"
+            [attr.fetchpriority]="index === 0 ? 'high' : 'auto'"
+          />
+          <div
+            class="absolute inset-0 -z-10 bg-gradient-to-r from-espresso-900/90 via-espresso-900/65 to-espresso-900/10"
+          ></div>
+          <div
+            class="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-black/40 to-transparent"
+          ></div>
 
-  <div class="container-page">
-    <h1 class="max-w-3xl text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
-      Ever Prime <span class="text-gold-400">Residences</span>
-      <span class="mt-3 block text-3xl sm:text-4xl" i18n="@@project.heroPlace"
-        >Luksusowe apartamenty na Phuket</span
-      >
-    </h1>
-    <p class="mt-4 max-w-xl text-base text-white/85 sm:text-lg" i18n="@@project.heroSubtitle">
-      Nowoczesne apartamenty na zboczu wzgórza, 900 metrów od plaży, z widokiem na morze i góry
-      oraz basenem na dachu.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a routerLink="/" fragment="apartamenty" class="btn-primary px-6 py-3">
-        <span i18n="@@project.heroUnits">Zobacz apartamenty</span>
-        <app-icon name="arrow-right" [size]="16" />
-      </a>
-      <a routerLink="/kontakt" class="btn-secondary px-6 py-3" i18n="@@project.heroPrices"
-        >Zapytaj o cennik</a
-      >
-    </div>
+          <div class="container-page max-xl:pl-20">
+            <h1 class="max-w-3xl text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
+              {{ item.project.titleLead }}
+              <span class="text-gold-400">{{ item.project.titleAccent }}</span>
+              <span class="mt-3 block text-3xl sm:text-4xl">{{ item.project.heroPlace }}</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-base text-white/85 sm:text-lg">
+              {{ item.project.heroSubtitle }}
+            </p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a
+                class="btn-primary px-6 py-3"
+                [href]="'#' + item.project.anchor"
+                (click)="scrollTo(item.project.anchor, $event)"
+              >
+                <span i18n="@@project.heroUnits">Zobacz apartamenty</span>
+                <app-icon name="arrow-right" [size]="16" />
+              </a>
+              <a routerLink="/kontakt" class="btn-secondary px-6 py-3" i18n="@@project.heroPrices"
+                >Zapytaj o cennik</a
+              >
+            </div>
+          </div>
+        </section>
+
+        <section class="container-page relative z-10 -mt-12">
+          <dl class="card grid grid-cols-2 gap-6 p-6 sm:grid-cols-4 sm:p-8">
+            <div class="flex flex-col-reverse gap-1">
+              <dt class="text-sm text-muted" i18n="@@project.factUnits">apartamenty</dt>
+              <dd class="text-3xl font-semibold">{{ item.project.units }}</dd>
+            </div>
+            <div class="flex flex-col-reverse gap-1">
+              <dt class="text-sm text-muted" i18n="@@project.factFloors">pięter</dt>
+              <dd class="text-3xl font-semibold">{{ item.project.floors }}</dd>
+            </div>
+            <div class="flex flex-col-reverse gap-1">
+              <dt class="text-sm text-muted">{{ item.project.beachLabel }}</dt>
+              <dd class="text-3xl font-semibold">{{ item.project.beachValue }}</dd>
+            </div>
+            <div class="flex flex-col-reverse gap-1">
+              <dt class="text-sm text-muted" i18n="@@project.factCompletion">planowane oddanie</dt>
+              <dd class="text-3xl font-semibold">
+                {{ item.project.completionLabel || (item.completion | date: 'LLL yyyy') }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="container-page grid items-center gap-10 pt-20 lg:grid-cols-2">
+          <div>
+            <p class="eyebrow" i18n="@@project.aboutEyebrow">O inwestycji</p>
+            <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">{{ item.project.aboutTitle }}</h2>
+            <div class="mt-5 space-y-3 leading-relaxed text-ink/85">
+              @for (paragraph of item.project.about; track $index) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+            <app-ownership-cards class="mt-6" [ownership]="'foreign-freehold'" />
+          </div>
+          <button
+            type="button"
+            class="group relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-auto lg:self-stretch"
+            (click)="gallery.open(0)"
+          >
+            <img
+              [src]="item.project.photos[0].src"
+              [alt]="item.project.photos[0].caption"
+              loading="lazy"
+              class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
+            />
+          </button>
+        </section>
+
+        <section [id]="item.project.anchor" class="container-page scroll-mt-24 pt-20">
+          <p class="eyebrow" i18n="@@project.unitsEyebrow">Apartamenty na sprzedaż</p>
+          <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.unitsTitle">
+            Wybierz swój apartament
+          </h2>
+          <p class="mt-2 max-w-2xl text-muted" i18n="@@project.unitsText">
+            Kliknij w wybrany apartament, aby zobaczyć szczegóły i zapytać o dostępność.
+          </p>
+          @let list = unitsAt(index);
+          @if (list === null) {
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+              @for (placeholder of [1, 2, 3]; track placeholder) {
+                <div class="card aspect-[4/5] animate-pulse bg-sand-100"></div>
+              }
+            </div>
+          } @else if (list?.length) {
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              @for (apartment of list; track apartment.id) {
+                <app-apartment-card [apartment]="apartment" />
+              }
+            </div>
+          } @else {
+            <p class="card mt-8 p-8 text-center text-muted" i18n="@@project.unitsEmpty">
+              Typy apartamentów pojawią się tu wkrótce. Napisz do nas, a wyślemy aktualny cennik.
+            </p>
+          }
+        </section>
+
+        <section class="container-page pt-20">
+          <div class="rounded-3xl bg-sand-100 p-8 sm:p-10">
+            <p class="eyebrow" i18n="@@detail.amenities">Udogodnienia</p>
+            <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">{{ item.project.amenitiesTitle }}</h2>
+            <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              @for (facility of item.project.facilities; track facility) {
+                <li class="flex items-center gap-3 text-sm">
+                  <span
+                    class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-bronze-600"
+                    ><app-icon name="check" [size]="14"
+                  /></span>
+                  {{ facility }}
+                </li>
+              }
+            </ul>
+          </div>
+        </section>
+
+        <section class="container-page pt-20">
+          <p class="eyebrow" i18n="@@project.galleryEyebrow">Galeria</p>
+          <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">{{ item.project.galleryTitle }}</h2>
+          <div
+            class="mt-8 grid grid-flow-row-dense auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[220px] lg:grid-cols-4"
+          >
+            @for (photo of item.galleryTiles; track photo.src; let photoIndex = $index) {
+              <button
+                type="button"
+                class="group relative overflow-hidden rounded-2xl"
+                [class]="photoIndex === 0 ? 'col-span-2 row-span-2' : photo.wide ? 'col-span-2' : ''"
+                (click)="gallery.open(photoIndex + 1)"
+              >
+                <img
+                  [src]="photo.src"
+                  [alt]="photo.caption"
+                  loading="lazy"
+                  class="size-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span
+                  class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso-900/80 to-transparent p-3 pt-8 text-left text-sm font-medium text-white"
+                  >{{ photo.caption }}</span
+                >
+              </button>
+            }
+          </div>
+          <p class="mt-3 text-xs text-muted" i18n="@@project.renderNote">
+            Wizualizacje dewelopera; wykończenie może się różnić.
+          </p>
+          <app-photo-gallery #gallery [images]="item.photoUrls" [captions]="item.photoCaptions" />
+        </section>
+
+        <section class="container-page grid gap-x-10 gap-y-5 pt-20 lg:grid-cols-[1.25fr_1fr]">
+          <img
+            [src]="item.project.aerialImage"
+            [alt]="item.project.aerialAlt"
+            loading="lazy"
+            class="w-full rounded-3xl object-cover lg:col-start-1 lg:row-start-2 lg:self-center"
+          />
+          <div class="mt-5 lg:col-start-2 lg:row-start-1 lg:mt-0">
+            <p class="eyebrow" i18n="@@detail.location">Lokalizacja</p>
+            <h2 class="mt-2 text-3xl font-semibold">{{ item.project.locationTitle }}</h2>
+            <p class="mt-2 flex items-start gap-1.5 text-sm text-muted">
+              <app-icon name="pin" [size]="16" class="mt-0.5 text-gold-600" />{{ item.project.address }}
+            </p>
+          </div>
+          <ul class="divide-y divide-sand-200 text-sm lg:col-start-2 lg:row-start-2 lg:self-center">
+            @for (place of item.project.places; track place.name) {
+              <li class="flex justify-between gap-4 py-2.5">
+                <span>{{ place.name }}</span>
+                <span class="font-medium whitespace-nowrap">
+                  {{ place.value | number: (place.unit === 'km' ? '1.0-1' : '1.0-0') }}
+                  {{ place.unit === 'km' ? 'km' : minutesLabel }}
+                </span>
+              </li>
+            }
+          </ul>
+          <iframe
+            [src]="item.mapUrl"
+            class="mt-5 h-96 w-full rounded-3xl border border-sand-200 lg:col-span-2"
+            loading="lazy"
+            i18n-title="@@detail.mapTitle"
+            title="Mapa okolicy"
+          ></iframe>
+        </section>
+      </div>
+    }
   </div>
-</section>
+</div>
 
-<section class="container-page relative z-10 -mt-12">
-  <dl class="card grid grid-cols-2 gap-6 p-6 sm:grid-cols-4 sm:p-8">
-    <div class="flex flex-col-reverse gap-1">
-      <dt class="text-sm text-muted" i18n="@@project.factUnits">apartamenty</dt>
-      <dd class="text-3xl font-semibold">{{ project.units }}</dd>
-    </div>
-    <div class="flex flex-col-reverse gap-1">
-      <dt class="text-sm text-muted" i18n="@@project.factFloors">pięter</dt>
-      <dd class="text-3xl font-semibold">{{ project.floors }}</dd>
-    </div>
-    <div class="flex flex-col-reverse gap-1">
-      <dt class="text-sm text-muted" i18n="@@project.factBeach">do plaży Kata</dt>
-      <dd class="text-3xl font-semibold">900 m</dd>
-    </div>
-    <div class="flex flex-col-reverse gap-1">
-      <dt class="text-sm text-muted" i18n="@@project.factCompletion">planowane oddanie</dt>
-      <dd class="text-3xl font-semibold">{{ completion | date: 'LLL yyyy' }}</dd>
-    </div>
-  </dl>
-</section>
-
-<section class="container-page grid items-center gap-10 pt-20 lg:grid-cols-2">
-  <div>
-    <p class="eyebrow" i18n="@@project.aboutEyebrow">O inwestycji</p>
-    <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.aboutTitle">
-      Ponad zgiełkiem, w samym sercu Karon
-    </h2>
-    <div class="mt-5 space-y-3 leading-relaxed text-ink/85">
-      <p i18n="@@project.about1">
-        Ever Prime Residences to nowa inwestycja premium dewelopera {{ project.developer }} usytuowana na
-        łagodnym zboczu w Karon na Phuket. {{ project.units }} apartamentów w {{ project.buildings }}
-         budynkach ma widok na morze, góry lub miasto, a pod budynkami jest parking podziemny.
-      </p>
-      <p i18n="@@project.about2">
-        Nowoczesna architektura z łagodnymi łukami, białe i kremowe wnętrza z grafitowymi akcentami.
-        Do plaży Kata jest 900 m, a sklepy, restauracje i szkoła międzynarodowa są tuż obok.
-      </p>
-    </div>
-    <app-ownership-cards class="mt-6" [ownership]="'foreign-freehold'" />
-  </div>
+@if (slide() > 0) {
   <button
     type="button"
-    class="group relative aspect-[4/3] overflow-hidden rounded-3xl lg:aspect-auto lg:self-stretch"
-    (click)="gallery.open(0)"
+    class="fixed top-1/2 left-3 z-30 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-espresso-900 shadow-lg backdrop-blur transition hover:bg-white sm:left-5 sm:size-12"
+    (click)="go(slide() - 1)"
+    i18n-aria-label="@@project.previous"
+    aria-label="Poprzedni projekt"
   >
-    <img
-      [src]="project.photos[0].src"
-      [alt]="project.photos[0].caption"
-      loading="lazy"
-      class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
-    />
+    <app-icon name="chevron-left" [size]="22" />
   </button>
-</section>
-
-<section id="apartamenty" class="container-page scroll-mt-24 pt-20">
-  <p class="eyebrow" i18n="@@project.unitsEyebrow">Apartamenty na sprzedaż</p>
-  <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.unitsTitle">
-    Wybierz swój apartament
-  </h2>
-  <p class="mt-2 max-w-2xl text-muted" i18n="@@project.unitsText">
-     Kliknij w wybrany apartament, aby zobaczyć szczegóły i zapytać o
-    dostępność.
-  </p>
-  @let list = units();
-  @if (list === null) {
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
-      @for (placeholder of [1, 2, 3]; track placeholder) {
-        <div class="card aspect-[4/5] animate-pulse bg-sand-100"></div>
-      }
-    </div>
-  } @else if (list.length) {
-    <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      @for (apartment of list; track apartment.id) {
-        <app-apartment-card [apartment]="apartment" />
-      }
-    </div>
-  } @else {
-    <p class="card mt-8 p-8 text-center text-muted" i18n="@@project.unitsEmpty">
-      Typy apartamentów pojawią się tu wkrótce. Napisz do nas, a wyślemy aktualny cennik.
-    </p>
-  }
-</section>
-
-<section class="container-page pt-20">
-  <div class="rounded-3xl bg-sand-100 p-8 sm:p-10">
-    <p class="eyebrow" i18n="@@detail.amenities">Udogodnienia</p>
-    <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.amenitiesTitle">
-      Luksusowy resort na co dzień
-    </h2>
-    <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      @for (facility of project.facilities; track facility) {
-        <li class="flex items-center gap-3 text-sm">
-          <span
-            class="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-bronze-600"
-            ><app-icon name="check" [size]="14"
-          /></span>
-          {{ facility }}
-        </li>
-      }
-    </ul>
-  </div>
-</section>
-
-<section class="container-page pt-20">
-  <p class="eyebrow" i18n="@@project.galleryEyebrow">Galeria</p>
-  <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.galleryTitle">
-    Kompleks Ever Prime
-  </h2>
-  <div
-    class="mt-8 grid grid-flow-row-dense auto-rows-[160px] grid-cols-2 gap-3 sm:auto-rows-[220px] lg:grid-cols-4"
+}
+@if (slide() < slides.length - 1) {
+  <button
+    type="button"
+    class="fixed top-1/2 right-3 z-30 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-espresso-900 shadow-lg backdrop-blur transition hover:bg-white sm:right-5 sm:size-12"
+    (click)="go(slide() + 1)"
+    i18n-aria-label="@@project.next"
+    aria-label="Następny projekt"
   >
-    @for (photo of galleryTiles; track photo.src; let index = $index) {
-      <button
-        type="button"
-        class="group relative overflow-hidden rounded-2xl"
-        [class]="index === 0 ? 'col-span-2 row-span-2' : photo.wide ? 'col-span-2' : ''"
-        (click)="gallery.open(index + 1)"
-      >
-        <img
-          [src]="photo.src"
-          [alt]="photo.caption"
-          loading="lazy"
-          class="size-full object-cover transition duration-700 group-hover:scale-105"
-        />
-        <span
-          class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-espresso-900/80 to-transparent p-3 pt-8 text-left text-sm font-medium text-white"
-          >{{ photo.caption }}</span
-        >
-      </button>
-    }
-  </div>
-  <p class="mt-3 text-xs text-muted" i18n="@@project.renderNote">
-    Wizualizacje dewelopera; wykończenie może się różnić.
-  </p>
-  <app-photo-gallery #gallery [images]="photoUrls" [captions]="photoCaptions" />
-</section>
-
-<section class="container-page grid gap-x-10 gap-y-5 pt-20 lg:grid-cols-[1.25fr_1fr]">
-  <img
-    [src]="project.aerialImage"
-    i18n-alt="@@project.photo.aerial"
-    alt="Widok z lotu ptaka: Karon i plaża Kata"
-    loading="lazy"
-    class="w-full rounded-3xl object-cover lg:col-start-1 lg:row-start-2 lg:self-center"
-  />
-  <div class="mt-5 lg:col-start-2 lg:row-start-1 lg:mt-0">
-    <p class="eyebrow" i18n="@@detail.location">Lokalizacja</p>
-    <h2 class="mt-2 text-3xl font-semibold" i18n="@@project.locationTitle">
-      Przy plaży Kata
-    </h2>
-    <p class="mt-2 flex items-start gap-1.5 text-sm text-muted">
-      <app-icon name="pin" [size]="16" class="mt-0.5 text-gold-600" />{{ project.address }}
-    </p>
-  </div>
-  <ul class="divide-y divide-sand-200 text-sm lg:col-start-2 lg:row-start-2 lg:self-center">
-    @for (place of project.places; track place.name) {
-      <li class="flex justify-between gap-4 py-2.5">
-        <span>{{ place.name }}</span>
-        <span class="font-medium whitespace-nowrap">{{ place.km | number: '1.0-1' }} km</span>
-      </li>
-    }
-  </ul>
-  <iframe
-    [src]="mapUrl"
-    class="mt-5 h-96 w-full rounded-3xl border border-sand-200 lg:col-span-2"
-    loading="lazy"
-    i18n-title="@@detail.mapTitle"
-    title="Mapa okolicy"
-  ></iframe>
-</section>
+    <app-icon name="chevron-right" [size]="22" />
+  </button>
+}
 
 <section class="container-page pt-20">
   <div

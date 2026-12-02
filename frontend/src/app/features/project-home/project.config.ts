@@ -1,3 +1,5 @@
+import { ELEMENT } from './element.config';
+
 /** Root-relative so one copy serves every language (see `vercel.json`). */
 const MEDIA = '/media/ever-prime/project';
 
@@ -28,12 +30,30 @@ const FACILITY = {
 export const PROJECT = {
   /** Must equal the "Inwestycja" field of its listings in the admin panel. */
   name: 'Ever Prime Residences',
+  anchor: 'ever-prime',
+  titleLead: 'Ever Prime',
+  titleAccent: 'Residences',
+  heroPlace: $localize`:@@project.heroPlace:Luksusowe apartamenty na Phuket`,
+  heroSubtitle: $localize`:@@project.heroSubtitle:Nowoczesne apartamenty na zboczu wzgórza, 900 metrów od plaży, z widokiem na morze i góry oraz basenem na dachu.`,
   developer: 'Ever Prime Development Co., Ltd.',
   address: '1 Patak Rd, Karon, Mueang Phuket, Phuket 83100',
   completionDate: '2028-12',
+  /** Shown instead of the month when the brochure gives only a quarter. */
+  completionLabel: null as string | null,
   units: 492,
   buildings: 4,
   floors: 8,
+  beachLabel: $localize`:@@project.factBeach:do plaży Kata`,
+  beachValue: '900 m',
+  aboutTitle: $localize`:@@project.aboutTitle:Ponad zgiełkiem, w samym sercu Karon`,
+  about: [
+    $localize`:@@project.about1:Ever Prime Residences to nowa inwestycja premium dewelopera ${'Ever Prime Development Co., Ltd.'}:INTERPOLATION: usytuowana na łagodnym zboczu w Karon na Phuket. ${492}:INTERPOLATION_1: apartamentów w ${4}:INTERPOLATION_2: budynkach ma widok na morze, góry lub miasto, a pod budynkami jest parking podziemny.`,
+    $localize`:@@project.about2:Nowoczesna architektura z łagodnymi łukami, białe i kremowe wnętrza z grafitowymi akcentami. Do plaży Kata jest 900 m, a sklepy, restauracje i szkoła międzynarodowa są tuż obok.`,
+  ],
+  amenitiesTitle: $localize`:@@project.amenitiesTitle:Luksusowy resort na co dzień`,
+  galleryTitle: $localize`:@@project.galleryTitle:Kompleks Ever Prime`,
+  locationTitle: $localize`:@@project.locationTitle:Przy plaży Kata`,
+  aerialAlt: $localize`:@@project.photo.aerial:Widok z lotu ptaka: Karon i plaża Kata`,
   heroImage: `${MEDIA}/facade.webp`,
   aerialImage: `${MEDIA}/birdseye.webp`,
   mapEmbedUrl: 'https://www.google.com/maps?q=Ever+Prime+Residences+Karon+Phuket&z=15&output=embed',
@@ -55,23 +75,51 @@ export const PROJECT = {
     { src: `${MEDIA}/lobby.webp`, caption: FACILITY.lobby },
     { src: `${MEDIA}/fitness.webp`, caption: FACILITY.fitness, wide: true },
     { src: `${MEDIA}/sauna.webp`, caption: FACILITY.sauna },
-    { src: `${MEDIA}/wellness-lounge.webp`, caption: FACILITY.wellnessLounge },
-    { src: `${MEDIA}/spa.webp`, caption: FACILITY.spa },
-    {
-      src: `${MEDIA}/facade.webp`,
-      caption: $localize`:@@project.photo.entrance:Wejście i Villa Market`,
-      wide: true,
-    },
+    { src: `${MEDIA}/wellness-lounge.webp`, caption: FACILITY.wellnessLounge, wide: true },
+    { src: `${MEDIA}/spa.webp`, caption: FACILITY.spa, wide: true },
   ],
-  /** Distances in km, from the developer's brochure. */
+  /** Distances from the developer's brochure. `unit` chooses kilometres or minutes. */
   places: [
-    { name: $localize`:@@project.place.clinic:Przychodnia Health Plus`, km: 0.2 },
-    { name: $localize`:@@project.place.school:Szkoła międzynarodowa ISP`, km: 0.6 },
-    { name: $localize`:@@project.place.nightMarket:Nocny targ Kata`, km: 0.8 },
-    { name: $localize`:@@project.place.kataBeach:Plaża Kata`, km: 0.9 },
-    { name: $localize`:@@project.place.karonBeach:Plaża Karon`, km: 1.4 },
-    { name: $localize`:@@project.place.chalongPier:Przystań Chalong`, km: 5.8 },
-    { name: $localize`:@@project.place.patongBeach:Plaża Patong`, km: 8.9 },
-    { name: $localize`:@@project.place.centralPatong:Centrum handlowe Central Patong`, km: 11 },
+    { name: $localize`:@@project.place.clinic:Przychodnia Health Plus`, value: 0.2, unit: 'km' as const },
+    { name: $localize`:@@project.place.school:Szkoła międzynarodowa ISP`, value: 0.6, unit: 'km' as const },
+    { name: $localize`:@@project.place.nightMarket:Nocny targ Kata`, value: 0.8, unit: 'km' as const },
+    { name: $localize`:@@project.place.kataBeach:Plaża Kata`, value: 0.9, unit: 'km' as const },
+    { name: $localize`:@@project.place.karonBeach:Plaża Karon`, value: 1.4, unit: 'km' as const },
+    { name: $localize`:@@project.place.chalongPier:Przystań Chalong`, value: 5.8, unit: 'km' as const },
+    { name: $localize`:@@project.place.patongBeach:Plaża Patong`, value: 8.9, unit: 'km' as const },
+    { name: $localize`:@@project.place.centralPatong:Centrum handlowe Central Patong`, value: 11, unit: 'km' as const },
   ],
 };
+
+export interface ProjectContent {
+  name: string;
+  anchor: string;
+  titleLead: string;
+  titleAccent: string;
+  heroPlace: string;
+  heroSubtitle: string;
+  developer: string;
+  address: string;
+  completionDate: string;
+  completionLabel: string | null;
+  units: number;
+  buildings: number;
+  floors: number;
+  beachLabel: string;
+  beachValue: string;
+  aboutTitle: string;
+  about: string[];
+  amenitiesTitle: string;
+  galleryTitle: string;
+  locationTitle: string;
+  aerialAlt: string;
+  heroImage: string;
+  aerialImage: string;
+  mapEmbedUrl: string;
+  facilities: string[];
+  photos: { src: string; caption: string; wide?: boolean }[];
+  places: { name: string; value: number; unit: 'km' | 'min' }[];
+}
+
+/** Home page slides, in order. */
+export const PROJECTS: ProjectContent[] = [PROJECT, ELEMENT];

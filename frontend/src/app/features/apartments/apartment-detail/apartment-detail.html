@@ -24,7 +24,7 @@
     <div
       class="mt-6 grid h-[320px] gap-2 overflow-hidden rounded-3xl sm:h-[440px] sm:grid-cols-4 sm:grid-rows-2"
     >
-      @for (image of apt.images.slice(0, 5); track image; let index = $index) {
+      @for (image of photos().slice(0, 5); track image; let index = $index) {
         <button
           type="button"
           class="group relative overflow-hidden"
@@ -218,16 +218,13 @@
       @if (apt.priceThb) {
         <p class="mt-1 text-lg font-semibold text-ink">{{ apt.priceThb | price: 'THB' }}</p>
       }
-      <p class="mt-1 text-sm text-muted">
-        {{ apt.pricePerM2 | price }} / m² ·
-        <span>{{ ownershipLabels[apt.ownership] }}</span>
-      </p>
+      <p class="mt-1 text-sm text-muted">{{ apt.pricePerM2 | price }} / m²</p>
       <hr class="my-5 border-sand-200" />
       <app-inquiry-form [apartment]="apt" />
     </aside>
   </section>
 
-  <app-photo-gallery #gallery [images]="apt.images" [alt]="apt.title" />
+  <app-photo-gallery #gallery [images]="photos()" [alt]="apt.title" />
 } @else if (apt === undefined) {
   <section class="container-page py-24 text-center">
     <h1 class="text-3xl font-semibold" i18n="@@detail.notFoundTitle">

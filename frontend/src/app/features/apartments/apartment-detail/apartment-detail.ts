@@ -7,12 +7,12 @@ import { SITE_CONFIG } from '../../../core/config/site.config';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
 import {
   AMENITY_LABELS,
-  OWNERSHIP_LABELS,
   PROPERTY_TYPE_LABELS,
   STATUS_LABELS,
 } from '../../../core/i18n/listing-labels';
 import { Apartment } from '../../../core/models/apartment.model';
 import { parseYearMonth } from '../../../core/utils/date.utils';
+import { mediaPath } from '../../../core/utils/media-url';
 
 @Component({
   selector: 'app-apartment-detail',
@@ -28,7 +28,6 @@ export class ApartmentDetailComponent {
 
   protected readonly amenityLabels = AMENITY_LABELS;
   protected readonly typeLabels = PROPERTY_TYPE_LABELS;
-  protected readonly ownershipLabels = OWNERSHIP_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
 
   protected readonly apartment = toSignal<Apartment | undefined | null>(
@@ -37,6 +36,8 @@ export class ApartmentDetailComponent {
     ),
     { initialValue: null },
   );
+
+  protected readonly photos = computed(() => (this.apartment()?.images ?? []).map(mediaPath));
 
   protected readonly completion = computed(() => {
     const date = this.apartment()?.completionDate;
