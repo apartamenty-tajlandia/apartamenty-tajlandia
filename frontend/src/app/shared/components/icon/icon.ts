@@ -24,6 +24,9 @@ export type IconName =
   | 'grid'
   | 'close'
   | 'menu'
+  | 'sun'
+  | 'cloud'
+  | 'rain'
   | 'minus'
   | 'plus'
   | 'building'
@@ -144,6 +147,17 @@ export type IconName =
         }
         @case ('menu') {
           <path d="M4 6h16M4 12h16M4 18h16" />
+        }
+        @case ('sun') {
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        }
+        @case ('cloud') {
+          <path d="M7 18h10.5a3.5 3.5 0 0 0 .5-7 6 6 0 0 0-11.6-1.5A4.5 4.5 0 0 0 7 18z" />
+        }
+        @case ('rain') {
+          <path d="M7 15h10.5a3.5 3.5 0 0 0 .5-7 6 6 0 0 0-11.6-1.5A4.5 4.5 0 0 0 7 15z" />
+          <path d="M8 18.5v2M12 18.5v2M16 18.5v2" />
         }
         @case ('minus') {
           <path d="M5 12h14" />

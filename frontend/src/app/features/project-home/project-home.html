@@ -1,10 +1,12 @@
 <div class="overflow-hidden" [style.height.px]="frameHeight()">
   <div
     class="flex items-start transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-    [style.transform]="'translateX(-' + slide() * 100 + '%)'"
+    [style.transform]="'translateX(-' + position() * 100 + '%)'"
+    [style.transition]="animate() ? null : 'none'"
+    (transitionend)="settled($event)"
   >
-    @for (item of slides; track item.project.name; let index = $index) {
-      <div #panel class="w-full shrink-0">
+    @for (item of loop; track $index) {
+      <div #panel class="w-full shrink-0" [attr.aria-hidden]="item.clone || null">
         <section
           class="relative isolate flex min-h-[620px] items-end overflow-hidden pt-28 pb-24 text-white sm:min-h-[680px] sm:items-center"
         >
@@ -12,7 +14,7 @@
             [src]="item.project.heroImage"
             alt=""
             class="absolute inset-0 -z-10 size-full object-cover"
-            [attr.fetchpriority]="index === 0 ? 'high' : 'auto'"
+            [attr.fetchpriority]="!item.clone && item.source === 0 ? 'high' : 'auto'"
           />
           <div
             class="absolute inset-0 -z-10 bg-gradient-to-r from-espresso-900/90 via-espresso-900/65 to-espresso-900/10"
@@ -22,11 +24,19 @@
           ></div>
 
           <div class="container-page !pl-28 sm:!pl-36">
-            <h1 class="max-w-3xl text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
-              {{ item.project.titleLead }}
-              <span class="text-gold-400">{{ item.project.titleAccent }}</span>
-              <span class="mt-3 block text-3xl sm:text-4xl">{{ item.project.heroPlace }}</span>
-            </h1>
+            @if (item.clone) {
+              <div class="max-w-3xl font-serif text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
+                {{ item.project.titleLead }}
+                <span class="text-gold-400">{{ item.project.titleAccent }}</span>
+                <span class="mt-3 block text-3xl sm:text-4xl">{{ item.project.heroPlace }}</span>
+              </div>
+            } @else {
+              <h1 class="max-w-3xl text-[3.25rem] leading-[1.05] font-semibold sm:text-[4.25rem]">
+                {{ item.project.titleLead }}
+                <span class="text-gold-400">{{ item.project.titleAccent }}</span>
+                <span class="mt-3 block text-3xl sm:text-4xl">{{ item.project.heroPlace }}</span>
+              </h1>
+            }
             <p class="mt-4 max-w-xl text-base text-white/85 sm:text-lg">
               {{ item.project.heroSubtitle }}
             </p>
@@ -42,25 +52,28 @@
               <a routerLink="/kontakt" class="btn-secondary px-6 py-3" i18n="@@project.heroPrices"
                 >Zapytaj o cennik</a
               >
+              <a routerLink="/kontakt" class="btn-primary px-6 py-3" i18n="@@nav.book"
+                >Umów konsultację</a
+              >
             </div>
           </div>
         </section>
 
         <section class="container-page relative z-10 -mt-12">
           <dl class="card grid grid-cols-2 gap-6 p-6 sm:grid-cols-4 sm:p-8">
-            <div class="flex flex-col-reverse gap-1">
+            <div class="flex flex-col-reverse items-center gap-1 text-center">
               <dt class="text-sm text-muted" i18n="@@project.factUnits">apartamenty</dt>
               <dd class="text-3xl font-semibold">{{ item.project.units }}</dd>
             </div>
-            <div class="flex flex-col-reverse gap-1">
+            <div class="flex flex-col-reverse items-center gap-1 text-center">
               <dt class="text-sm text-muted" i18n="@@project.factFloors">pięter</dt>
               <dd class="text-3xl font-semibold">{{ item.project.floors }}</dd>
             </div>
-            <div class="flex flex-col-reverse gap-1">
+            <div class="flex flex-col-reverse items-center gap-1 text-center">
               <dt class="text-sm text-muted">{{ item.project.beachLabel }}</dt>
               <dd class="text-3xl font-semibold">{{ item.project.beachValue }}</dd>
             </div>
-            <div class="flex flex-col-reverse gap-1">
+            <div class="flex flex-col-reverse items-center gap-1 text-center">
               <dt class="text-sm text-muted" i18n="@@project.factCompletion">planowane oddanie</dt>
               <dd class="text-3xl font-semibold">
                 {{ item.project.completionLabel || (item.completion | date: 'LLL yyyy') }}
@@ -94,7 +107,7 @@
           </button>
         </section>
 
-        <section [id]="item.project.anchor" class="container-page scroll-mt-24 pt-20">
+        <section [id]="item.clone ? null : item.project.anchor" class="container-page scroll-mt-24 pt-20">
           <p class="eyebrow" i18n="@@project.unitsEyebrow">Apartamenty na sprzedaż</p>
           <h2 class="mt-2 text-3xl font-semibold sm:text-4xl" i18n="@@project.unitsTitle">
             Wybierz swój apartament
@@ -102,7 +115,7 @@
           <p class="mt-2 max-w-2xl text-muted" i18n="@@project.unitsText">
             Kliknij w wybrany apartament, aby zobaczyć szczegóły i zapytać o dostępność.
           </p>
-          @let list = unitsAt(index);
+          @let list = unitsAt(item.source);
           @if (list === null) {
             <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
               @for (placeholder of [1, 2, 3]; track placeholder) {
@@ -213,7 +226,7 @@
 <button
   type="button"
   class="fixed top-1/2 left-3 z-30 flex size-16 -translate-y-1/2 items-center justify-center rounded-full bg-gold-500 text-espresso-900 shadow-2xl ring-4 ring-white transition hover:bg-gold-400 sm:left-5 sm:size-20"
-  (click)="go(slide() - 1)"
+  (click)="step(-1)"
   i18n-aria-label="@@project.previous"
   aria-label="Poprzedni projekt"
 >
@@ -222,7 +235,7 @@
 <button
   type="button"
   class="fixed top-1/2 right-3 z-30 flex size-16 -translate-y-1/2 items-center justify-center rounded-full bg-gold-500 text-espresso-900 shadow-2xl ring-4 ring-white transition hover:bg-gold-400 sm:right-5 sm:size-20"
-  (click)="go(slide() + 1)"
+  (click)="step(1)"
   i18n-aria-label="@@project.next"
   aria-label="Następny projekt"
 >

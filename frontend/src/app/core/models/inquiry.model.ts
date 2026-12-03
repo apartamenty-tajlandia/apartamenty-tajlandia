@@ -18,6 +18,13 @@ export interface InquiryRequest {
   preferredDate?: string;
   locale: AppLocale;
   website?: string;
+  captchaId: string;
+  captchaAnswer: string;
+}
+
+export interface CaptchaChallenge {
+  id: string;
+  svg: string;
 }
 
 export interface InquiryResponse {

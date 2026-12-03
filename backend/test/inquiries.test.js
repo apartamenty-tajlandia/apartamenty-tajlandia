@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { futureDate, startTestServer } from './helpers.js';
+import { futureDate, startTestServer, withCaptcha } from './helpers.js';
 
 describe('POST /api/inquiries', () => {
   let api;
@@ -14,7 +14,8 @@ describe('POST /api/inquiries', () => {
 
   after(() => api.stop());
 
-  const post = (body) => api.request('/api/inquiries', { method: 'POST', body });
+  const post = async (body) =>
+    api.request('/api/inquiries', { method: 'POST', body: await withCaptcha(api, body) });
 
   it('stores a valid offer inquiry and sends a notification', async () => {
     const res = await post({
@@ -89,10 +90,16 @@ describe('POST /api/inquiries for unavailable listings', () => {
 
   after(() => api.stop());
 
-  const offer = (apartmentSlug, email) =>
+  const offer = async (apartmentSlug, email) =>
     api.request('/api/inquiries', {
       method: 'POST',
-      body: { type: 'offer', name: 'Jan Kowalski', email, apartmentSlug, interest: 'info' },
+      body: await withCaptcha(api, {
+        type: 'offer',
+        name: 'Jan Kowalski',
+        email,
+        apartmentSlug,
+        interest: 'info',
+      }),
     });
 
   it('rejects an unpublished listing', async () => {
@@ -103,5 +110,59 @@ describe('POST /api/inquiries for unavailable listings', () => {
 
   it('rejects an unknown listing', async () => {
     assert.equal((await offer('nie-istnieje', 'jan3@example.com')).status, 409);
+  });
+});
+
+describe('inquiry captcha', () => {
+  let api;
+
+  before(async () => {
+    api = await startTestServer();
+  });
+
+  after(() => api.stop());
+
+  it('rejects an inquiry without the picture code', async () => {
+    const res = await api.request('/api/inquiries', {
+      method: 'POST',
+      body: {
+        type: 'contact',
+        name: 'Bot',
+        email: 'bot2@example.com',
+        message: 'Wiadomość bez kodu z obrazka.',
+      },
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it('rejects a wrong code and does not accept the same picture twice', async () => {
+    const issued = await (await api.request('/api/inquiries/captcha')).json();
+    const wrong = await api.request('/api/inquiries', {
+      method: 'POST',
+      body: {
+        type: 'contact',
+        name: 'Ewa',
+        email: 'captcha@example.com',
+        message: 'Próba ze złym kodem.',
+        captchaId: issued.id,
+        captchaAnswer: 'ZZZZZ',
+      },
+    });
+    assert.equal(wrong.status, 400);
+    assert.equal((await wrong.json()).error, 'captcha');
+
+    const reused = await api.request('/api/inquiries', {
+      method: 'POST',
+      body: {
+        type: 'contact',
+        name: 'Ewa',
+        email: 'captcha@example.com',
+        message: 'Próba z użyciem tego samego obrazka.',
+        captchaId: issued.id,
+        captchaAnswer: 'AAAAA',
+      },
+    });
+    assert.equal(reused.status, 400);
+    assert.equal((await reused.json()).error, 'captcha');
   });
 });

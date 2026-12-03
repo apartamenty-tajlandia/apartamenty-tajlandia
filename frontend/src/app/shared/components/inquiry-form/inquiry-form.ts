@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
+import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { finalize } from 'rxjs';
 import { whatsappLink } from '../../../core/config/site.config';
 import { INTEREST_LABELS } from '../../../core/i18n/listing-labels';
@@ -37,7 +38,10 @@ export class InquiryFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly inquiries = inject(InquiryService);
   private readonly locale = inject(LocaleService);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly destroyRef = inject(DestroyRef);
+  private captchaObjectUrl: string | null = null;
+  private captchaTicket = 0;
 
   readonly apartment = input<Apartment>();
 
@@ -46,6 +50,8 @@ export class InquiryFormComponent implements OnInit {
   protected readonly today = todayIso();
   protected readonly sending = signal(false);
   protected readonly submitted = signal(false);
+  protected readonly captchaId = signal('');
+  protected readonly captchaImage = signal<SafeUrl | null>(null);
 
   protected readonly form = this.fb.nonNullable.group({
     interest: ['info' as InquiryInterest],
@@ -56,6 +62,7 @@ export class InquiryFormComponent implements OnInit {
     country: ['', [Validators.maxLength(60)]],
     message: ['', [Validators.maxLength(2000)]],
     website: [''],
+    captchaAnswer: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(8)]],
   });
 
   protected readonly whatsappUrl = computed(() => {
@@ -68,6 +75,25 @@ export class InquiryFormComponent implements OnInit {
       this.form.controls.message.addValidators([Validators.required, Validators.minLength(10)]);
       this.form.controls.message.updateValueAndValidity();
     }
+    this.loadCaptcha();
+    this.destroyRef.onDestroy(() => this.revokeCaptcha());
+  }
+
+  protected loadCaptcha(): void {
+    const ticket = ++this.captchaTicket;
+    this.inquiries
+      .captcha()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((challenge) => {
+        if (ticket !== this.captchaTicket) return;
+        this.revokeCaptcha();
+        this.captchaObjectUrl = URL.createObjectURL(
+          new Blob([challenge.svg], { type: 'image/svg+xml' }),
+        );
+        this.captchaImage.set(this.sanitizer.bypassSecurityTrustUrl(this.captchaObjectUrl));
+        this.captchaId.set(challenge.id);
+        this.form.controls.captchaAnswer.setValue('');
+      });
   }
 
   protected showError(control: keyof typeof this.form.controls): boolean {
@@ -77,7 +103,7 @@ export class InquiryFormComponent implements OnInit {
 
   protected submit(): void {
     this.submitted.set(true);
-    if (this.form.invalid || this.sending()) {
+    if (this.form.invalid || this.sending() || !this.captchaId()) {
       this.form.markAllAsTouched();
       return;
     }
@@ -93,6 +119,8 @@ export class InquiryFormComponent implements OnInit {
       message: value.message || undefined,
       locale: this.locale.current,
       website: value.website || undefined,
+      captchaId: this.captchaId(),
+      captchaAnswer: value.captchaAnswer,
       ...(apartment && {
         apartmentSlug: apartment.slug,
         interest: value.interest,
@@ -111,10 +139,16 @@ export class InquiryFormComponent implements OnInit {
         next: () => {
           this.submitted.set(false);
           this.form.reset();
+          this.loadCaptcha();
         },
-        // The shared request dialog already shows the error.
-        error: () => undefined,
+        // The shared request dialog already shows the error. The used picture cannot be sent again.
+        error: () => this.loadCaptcha(),
       });
+  }
+
+  private revokeCaptcha(): void {
+    if (this.captchaObjectUrl) URL.revokeObjectURL(this.captchaObjectUrl);
+    this.captchaObjectUrl = null;
   }
 }
 

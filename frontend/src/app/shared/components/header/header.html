@@ -6,8 +6,8 @@
       : 'sticky top-0 border-b border-sand-200 bg-sand-50/95 text-ink backdrop-blur'
   "
 >
-  <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a routerLink="/" class="flex items-center gap-2.5" (click)="closeMenu()">
+  <div class="relative flex h-16 w-full items-center px-4 sm:px-6">
+    <a routerLink="/" class="relative z-10 flex items-center gap-2.5" (click)="closeMenu()">
       <span
         class="flex size-9 items-center justify-center rounded-full bg-gold-500 text-white shadow-sm"
       >
@@ -25,7 +25,7 @@
     </a>
 
     <nav
-      class="hidden items-center gap-7 text-sm font-medium md:flex"
+      class="absolute left-1/2 hidden -translate-x-1/2 items-center gap-5 text-sm font-medium md:flex"
       i18n-aria-label="@@nav.label"
       aria-label="Menu główne"
     >
@@ -33,51 +33,139 @@
         routerLink="/"
         routerLinkActive="!border-current"
         [routerLinkActiveOptions]="{ exact: true }"
-        class="border-b-2 border-transparent py-1"
+        class="whitespace-nowrap border-b-2 border-transparent py-1"
         i18n="@@nav.home"
         >Strona główna</a
       >
       <a
         routerLink="/apartamenty"
         routerLinkActive="!border-current"
-        class="border-b-2 border-transparent py-1"
+        class="whitespace-nowrap border-b-2 border-transparent py-1"
         i18n="@@nav.offer"
         >Oferta</a
       >
       <a
         routerLink="/blog"
         routerLinkActive="!border-current"
-        class="border-b-2 border-transparent py-1"
+        class="whitespace-nowrap border-b-2 border-transparent py-1"
         i18n="@@nav.blog"
         >Blog</a
       >
       <a
         routerLink="/kontakt"
         routerLinkActive="!border-current"
-        class="border-b-2 border-transparent py-1"
+        class="whitespace-nowrap border-b-2 border-transparent py-1"
         i18n="@@nav.contact"
         >Kontakt</a
       >
     </nav>
 
-    <div class="flex items-center gap-3">
-      <select
-        #language
-        class="cursor-pointer rounded-full border-0 py-1.5 pr-2 pl-3 text-xs font-semibold focus:outline-none"
-        [class]="overlay() && !menuOpen() ? 'bg-white/15 text-white' : 'bg-sand-100 text-ink'"
-        i18n-aria-label="@@nav.language"
-        aria-label="Język"
-        (change)="switchLocale(language.value)"
-      >
-        @for (code of locale.supported; track code) {
-          <option [value]="code" [selected]="code === locale.current" class="text-ink">
-            {{ localeNames[code] }}
-          </option>
+    <div class="relative z-10 ml-auto flex items-center gap-2">
+      <div class="hidden items-center gap-3 text-right leading-tight md:flex">
+        @if (weather(); as forecast) {
+          <p class="flex items-end gap-2">
+            <app-icon [name]="weatherIcon(forecast.kind)" [size]="22" />
+            <span>
+            <span
+              class="block text-[10px] font-semibold tracking-wide uppercase"
+              [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
+              i18n="@@header.weatherPlace"
+              >Phuket</span
+            >
+            <span class="block text-xs font-semibold tabular-nums">
+              {{ forecast.temperature }}°
+              @switch (forecast.kind) {
+                @case ('clear') {
+                  <span i18n="@@weather.clear">Słonecznie</span>
+                }
+                @case ('partly') {
+                  <span i18n="@@weather.partly">Częściowo</span>
+                }
+                @case ('fog') {
+                  <span i18n="@@weather.fog">Mgła</span>
+                }
+                @case ('drizzle') {
+                  <span i18n="@@weather.drizzle">Mżawka</span>
+                }
+                @case ('rain') {
+                  <span i18n="@@weather.rain">Deszcz</span>
+                }
+                @case ('showers') {
+                  <span i18n="@@weather.showers">Przelotnie</span>
+                }
+                @case ('storm') {
+                  <span i18n="@@weather.storm">Burza</span>
+                }
+                @default {
+                  <span i18n="@@weather.cloudy">Pochmurno</span>
+                }
+              }
+            </span>
+            </span>
+          </p>
         }
-      </select>
-      <a routerLink="/kontakt" class="btn-primary hidden sm:inline-flex" i18n="@@nav.book"
-        >Umów konsultację</a
-      >
+        <p>
+          <span
+            class="block text-[10px] font-semibold tracking-wide uppercase"
+            [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
+            i18n="@@header.thailandTime"
+            >Czas w Tajlandii</span
+          >
+          <time class="block text-xs font-semibold tabular-nums">{{ thailandNow() }}</time>
+        </p>
+      </div>
+      @if (showBook()) {
+        <a
+          routerLink="/kontakt"
+          class="btn-primary hidden whitespace-nowrap sm:inline-flex"
+          i18n="@@nav.book"
+          >Umów konsultację</a
+        >
+      }
+      @if (overlay()) {
+      <div #languageRoot class="relative">
+        <button
+          type="button"
+          class="flex cursor-pointer items-center gap-2 rounded-full border-0 py-1.5 pr-3 pl-2 text-xs font-semibold focus:outline-none"
+          [class]="overlay() && !menuOpen() ? 'bg-white/15 text-white' : 'bg-sand-100 text-ink'"
+          i18n-aria-label="@@nav.language"
+          aria-label="Język"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="languageOpen()"
+          (click)="toggleLanguage()"
+        >
+          <app-flag [code]="locale.current" />
+          {{ localeNames[locale.current] }}
+          <span
+            class="border-x-[4px] border-t-[5px] border-x-transparent border-t-current"
+            [class.rotate-180]="languageOpen()"
+          ></span>
+        </button>
+        @if (languageOpen()) {
+          <ul
+            class="absolute top-full right-0 z-50 mt-2 min-w-40 rounded-2xl bg-white p-1.5 text-ink shadow-xl ring-1 ring-black/5"
+            role="listbox"
+            i18n-aria-label="@@nav.language"
+            aria-label="Język"
+          >
+            @for (code of locale.supported; track code) {
+              <li role="option" [attr.aria-selected]="code === locale.current">
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-sand-100"
+                  [class.bg-sand-100]="code === locale.current"
+                  [class.font-semibold]="code === locale.current"
+                  (click)="switchLocale(code)"
+                >
+                  <app-flag [code]="code" />
+                  {{ localeNames[code] }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      }
       <button
         type="button"
         class="rounded-full p-2 md:hidden"

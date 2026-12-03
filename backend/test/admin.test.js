@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { ADMIN_PASSWORD, startTestServer } from './helpers.js';
+import { ADMIN_PASSWORD, startTestServer, withCaptcha } from './helpers.js';
 
 describe('admin API', () => {
   let api;
@@ -91,7 +91,12 @@ describe('admin API', () => {
   it('lists inquiries and changes their status', async () => {
     await api.request('/api/inquiries', {
       method: 'POST',
-      body: { type: 'contact', name: 'Anna', email: 'anna@example.com', message: 'Pytanie o luty.' },
+      body: await withCaptcha(api, {
+        type: 'contact',
+        name: 'Anna',
+        email: 'anna@example.com',
+        message: 'Pytanie o luty.',
+      }),
     });
     const list = await (await api.request('/api/admin/inquiries?status=new', { token })).json();
     assert.equal(list.total, 1);

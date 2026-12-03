@@ -20,6 +20,8 @@ export const inquirySchema = z
     locale: z.enum(LOCALES).default('en'),
     // Honeypot: real users never see this field, bots tend to fill it.
     website: z.string().max(0).optional(),
+    captchaId: z.string().regex(/^[a-f0-9]{32}$/),
+    captchaAnswer: z.string().trim().min(4).max(8),
   })
   .superRefine((data, ctx) => {
     if (data.type === 'contact') {

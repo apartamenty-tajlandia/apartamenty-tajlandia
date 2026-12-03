@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ApartmentCardComponent } from './components/apartment-card/apartment-card';
+import { FlagComponent } from './components/flag/flag';
 import { FooterComponent } from './components/footer/footer';
 import { HeaderComponent } from './components/header/header';
 import { IconComponent } from './components/icon/icon';
@@ -15,6 +16,7 @@ import { PricePipe } from './pipes/price-pipe';
 
 const DECLARATIONS = [
   ApartmentCardComponent,
+  FlagComponent,
   FooterComponent,
   HeaderComponent,
   IconComponent,

@@ -116,6 +116,38 @@
     }
   </div>
 
+  <div>
+    <span class="field-label" i18n="@@inquiry.captcha">Przepisz kod z obrazka</span>
+    <div class="mt-1 flex items-center gap-3">
+      @if (captchaImage(); as image) {
+        <img
+          [src]="image"
+          width="156"
+          height="52"
+          alt=""
+          class="h-12 w-36 rounded-lg border border-sand-300 bg-sand-50"
+        />
+      }
+      <button type="button" class="text-sm font-semibold text-bronze-700 hover:underline" (click)="loadCaptcha()" i18n="@@inquiry.captcha.refresh">
+        Nowy kod
+      </button>
+    </div>
+    <label class="sr-only" for="inquiry-captcha" i18n="@@inquiry.captcha">Przepisz kod z obrazka</label>
+    <input
+      id="inquiry-captcha"
+      formControlName="captchaAnswer"
+      autocomplete="off"
+      autocapitalize="characters"
+      spellcheck="false"
+      class="field mt-2"
+      i18n-placeholder="@@inquiry.captcha"
+      placeholder="Przepisz kod z obrazka"
+    />
+    @if (showError('captchaAnswer')) {
+      <p class="field-error" i18n="@@inquiry.error.captchaEmpty">Wpisz kod z obrazka.</p>
+    }
+  </div>
+
   <!-- Honeypot, hidden from people and assistive tech. -->
   <div class="absolute -left-[9999px]" aria-hidden="true">
     <input tabindex="-1" autocomplete="off" formControlName="website" />

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Router } from 'express';
+import { issueCaptcha, verifyCaptcha } from '../captcha.js';
 import { limiter } from '../middleware/rate-limit.js';
 import { validationError } from '../validation/common.js';
 import { inquirySchema } from '../validation/inquiry.js';
@@ -13,12 +14,21 @@ export function createInquiriesRouter({ store, apartments, notifier }) {
   const recentSubmissions = new Map();
 
   const submitLimiter = limiter({ windowMs: 10 * 60_000, limit: 5 });
+  const captchaLimiter = limiter({ windowMs: 10 * 60_000, limit: 30 });
+
+  router.get('/captcha', captchaLimiter, (_req, res) => {
+    res.json(issueCaptcha());
+  });
 
   router.post('/', submitLimiter, async (req, res, next) => {
     const parsed = inquirySchema.safeParse(req.body);
     if (!parsed.success) return validationError(res, parsed.error);
 
-    const { website: _honeypot, ...inquiry } = parsed.data;
+    const { website: _honeypot, captchaId, captchaAnswer, ...inquiry } = parsed.data;
+    if (!verifyCaptcha(captchaId, captchaAnswer)) {
+      res.status(400).json({ ok: false, error: 'captcha' });
+      return;
+    }
     const now = Date.now();
     const fingerprint = createHash('sha256')
       .update(

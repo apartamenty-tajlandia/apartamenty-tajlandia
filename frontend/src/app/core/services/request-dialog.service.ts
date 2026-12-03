@@ -114,6 +114,7 @@ const DEFAULT_TEXTS = {
 };
 
 const ERROR_CODES: Record<string, string> = {
+  captcha: $localize`:@@inquiry.error.captcha:Kod jest niepoprawny albo wygasł. Wpisz kod z nowego obrazka.`,
   duplicate: $localize`:@@inquiry.error.duplicate:To zapytanie zostało już wysłane. Odpowiemy wkrótce.`,
   unavailable: $localize`:@@inquiry.error.unavailable:Ta oferta nie jest już dostępna. Napisz do nas, a zaproponujemy podobne.`,
   invalid_credentials: $localize`:@@error.invalidCredentials:Nieprawidłowe hasło.`,

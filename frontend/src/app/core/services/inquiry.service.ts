@@ -2,12 +2,17 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { InquiryRequest, InquiryResponse } from '../models/inquiry.model';
+import { CaptchaChallenge, InquiryRequest, InquiryResponse } from '../models/inquiry.model';
 import { withRequestDialog } from './request-dialog.service';
 
 @Injectable({ providedIn: 'root' })
 export class InquiryService {
   private readonly http = inject(HttpClient);
+
+  /** Picture code for the inquiry form. A fast read, so the dialog stays hidden unless the server is slow. */
+  captcha(): Observable<CaptchaChallenge> {
+    return this.http.get<CaptchaChallenge>(`${environment.apiUrl}/api/inquiries/captcha`);
+  }
 
   send(inquiry: InquiryRequest): Observable<InquiryResponse> {
     return this.http.post<InquiryResponse>(

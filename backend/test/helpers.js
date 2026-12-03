@@ -47,6 +47,17 @@ export async function startTestServer({ notifier } = {}) {
   };
 }
 
+/** Attaches a freshly solved captcha so the inquiry is accepted. */
+export async function withCaptcha(api, body) {
+  const issued = await (await api.request('/api/inquiries/captcha')).json();
+  const { captchaAnswerForTests } = await import('../src/captcha.js');
+  return {
+    ...body,
+    captchaId: issued.id,
+    captchaAnswer: captchaAnswerForTests(issued.id),
+  };
+}
+
 export function futureDate(daysAhead) {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + daysAhead);
