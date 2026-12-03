@@ -41,7 +41,7 @@ export const PROJECT = {
   address: '1 Patak Rd, Karon, Mueang Phuket, Phuket 83100',
   completionDate: '2028-12',
   /** Shown instead of the month when the brochure gives only a quarter. */
-  completionLabel: null as string | null,
+  completionLabel: $localize`:@@project.completion:IV kw. 2028`,
   units: 492,
   buildings: 4,
   floors: 8,
