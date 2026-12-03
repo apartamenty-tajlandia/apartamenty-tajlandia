@@ -63,15 +63,16 @@
     <div class="relative z-10 ml-auto flex items-center gap-2">
       <div class="hidden items-center gap-3 text-right leading-tight md:flex">
         @if (weather(); as forecast) {
-          <p class="flex items-end gap-2">
-            <app-icon [name]="weatherIcon(forecast.kind)" [size]="22" />
-            <span>
-            <span
-              class="block text-[10px] font-semibold tracking-wide uppercase"
-              [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
-              i18n="@@header.weatherPlace"
-              >Phuket</span
-            >
+          <p class="text-right leading-tight">
+            <span class="flex items-center justify-end gap-1.5">
+              <app-icon [name]="weatherIcon(forecast.kind)" [size]="16" />
+              <span
+                class="text-[10px] font-semibold tracking-wide uppercase"
+                [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
+                i18n="@@header.weatherPlace"
+                >Phuket</span
+              >
+            </span>
             <span class="block text-xs font-semibold tabular-nums">
               {{ forecast.temperature }}°
               @switch (forecast.kind) {
@@ -100,7 +101,6 @@
                   <span i18n="@@weather.cloudy">Pochmurno</span>
                 }
               }
-            </span>
             </span>
           </p>
         }

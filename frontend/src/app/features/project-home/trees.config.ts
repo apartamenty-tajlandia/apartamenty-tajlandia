@@ -32,7 +32,7 @@ export const TREES = {
   developer: 'The Trees Residence by Anocha Co., Ltd.',
   address: 'Bang Tao, Cherng Talay, Phuket',
   completionDate: '2028-12',
-  completionLabel: $localize`:@@project.trees.completion:IV kw. 2028`,
+  completionLabel: $localize`:@@project.trees.completion:IV kw.`,
   units: 296,
   buildings: 17,
   floors: '4–5',
@@ -48,8 +48,9 @@ export const TREES = {
   locationTitle: $localize`:@@project.trees.locationTitle:W Bang Tao, 5 minut od plaży`,
   aerialAlt: $localize`:@@project.trees.photo.map:Mapa Bang Tao: The Trees i okolica`,
   heroImage: `${MEDIA}/hero.webp`,
-  aerialImage: `${MEDIA}/location.webp`,
-  mapEmbedUrl: 'https://www.google.com/maps?q=The+Trees+Residence+Bangtao+Phuket&z=15&output=embed',
+  aerialImage: null,
+  mapEmbedUrl:
+    'https://www.google.com/maps?q=The+Trees+Residence+Bangtao+Phuket&z=14&t=k&output=embed',
   ownership: 'leasehold' as const,
   facilities: Object.values(FACILITY),
   photos: [

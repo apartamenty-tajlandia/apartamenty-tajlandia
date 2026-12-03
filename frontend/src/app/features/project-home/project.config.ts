@@ -41,7 +41,7 @@ export const PROJECT = {
   address: '1 Patak Rd, Karon, Mueang Phuket, Phuket 83100',
   completionDate: '2028-12',
   /** Shown instead of the month when the brochure gives only a quarter. */
-  completionLabel: $localize`:@@project.completion:IV kw. 2028`,
+  completionLabel: $localize`:@@project.completion:IV kw.`,
   units: 492,
   buildings: 4,
   floors: 8,
@@ -118,7 +118,8 @@ export interface ProjectContent {
   locationTitle: string;
   aerialAlt: string;
   heroImage: string;
-  aerialImage: string;
+  /** Brochure aerial. Empty when the location card shows the satellite map instead. */
+  aerialImage: string | null;
   mapEmbedUrl: string;
   facilities: string[];
   photos: { src: string; caption: string; wide?: boolean }[];

@@ -29,7 +29,7 @@ export const ELEMENT = {
   developer: 'The Element by Anocha Co., Ltd.',
   address: '9/258 Moo 6, Kamala, Kathu, Phuket 83150',
   completionDate: '2027-03',
-  completionLabel: $localize`:@@project.element.completion:I kw. 2027`,
+  completionLabel: $localize`:@@project.element.completion:I kw.`,
   units: 278,
   buildings: 4,
   floors: 7,
@@ -43,11 +43,12 @@ export const ELEMENT = {
   ],
   amenitiesTitle: $localize`:@@project.element.amenitiesTitle:Udogodnienia tylko dla mieszkańców`,
   galleryTitle: $localize`:@@project.element.galleryTitle:Kompleks The Element`,
-  locationTitle: $localize`:@@project.element.locationTitle:W Kamala, kilka minut od plaży`,
+  locationTitle: $localize`:@@project.element.locationTitle:Kamala - kilka minut od plaży`,
   aerialAlt: $localize`:@@project.element.photo.map:Mapa Kamala: The Element i okolica`,
   heroImage: `${MEDIA}/hero.webp`,
-  aerialImage: `${MEDIA}/location.webp`,
-  mapEmbedUrl: 'https://www.google.com/maps?q=The+Element+by+Anocha+Kamala+Phuket&z=15&output=embed',
+  aerialImage: null,
+  mapEmbedUrl:
+    'https://www.google.com/maps?q=The+Element+by+Anocha+Kamala+Phuket&z=14&t=k&output=embed',
   facilities: Object.values(FACILITY),
   /** The first photo illustrates the about section; the gallery grid shows the rest. */
   photos: [

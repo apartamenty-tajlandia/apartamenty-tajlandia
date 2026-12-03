@@ -75,8 +75,13 @@
             </div>
             <div class="flex flex-col-reverse items-center gap-1 text-center">
               <dt class="text-sm text-muted" i18n="@@project.factCompletion">planowane oddanie</dt>
-              <dd class="text-3xl font-semibold">
-                {{ item.project.completionLabel || (item.completion | date: 'LLL yyyy') }}
+              <dd class="flex items-baseline justify-center gap-1.5 text-3xl font-semibold">
+                @if (item.project.completionLabel) {
+                  <span class="text-xl font-bold">{{ item.project.completionLabel }}</span>
+                  {{ item.completion | date: 'yyyy' }}
+                } @else {
+                  {{ item.completion | date: 'LLL yyyy' }}
+                }
               </dd>
             </div>
           </dl>
@@ -186,12 +191,21 @@
         </section>
 
         <section class="container-page grid gap-x-10 gap-y-5 pt-20 lg:grid-cols-[1.25fr_1fr]">
-          <img
-            [src]="item.project.aerialImage"
-            [alt]="item.project.aerialAlt"
-            loading="lazy"
-            class="w-full rounded-3xl object-cover lg:col-start-1 lg:row-start-2 lg:self-center"
-          />
+          @if (item.project.aerialImage; as aerial) {
+            <img
+              [src]="aerial"
+              [alt]="item.project.aerialAlt"
+              loading="lazy"
+              class="w-full rounded-3xl object-cover lg:col-start-1 lg:row-start-2 lg:self-center"
+            />
+          } @else {
+            <iframe
+              [src]="item.mapUrl"
+              class="h-80 w-full rounded-3xl border border-sand-200 lg:col-start-1 lg:row-start-2 lg:h-full lg:min-h-80"
+              loading="lazy"
+              [title]="item.project.aerialAlt"
+            ></iframe>
+          }
           <div class="mt-5 lg:col-start-2 lg:row-start-1 lg:mt-0">
             <p class="eyebrow" i18n="@@detail.location">Lokalizacja</p>
             <h2 class="mt-2 text-3xl font-semibold">{{ item.project.locationTitle }}</h2>
@@ -210,13 +224,15 @@
               </li>
             }
           </ul>
-          <iframe
-            [src]="item.mapUrl"
-            class="mt-5 h-96 w-full rounded-3xl border border-sand-200 lg:col-span-2"
-            loading="lazy"
-            i18n-title="@@detail.mapTitle"
-            title="Mapa okolicy"
-          ></iframe>
+          @if (item.project.aerialImage) {
+            <iframe
+              [src]="item.mapUrl"
+              class="mt-5 h-96 w-full rounded-3xl border border-sand-200 lg:col-span-2"
+              loading="lazy"
+              i18n-title="@@detail.mapTitle"
+              title="Mapa okolicy"
+            ></iframe>
+          }
         </section>
       </div>
     }
