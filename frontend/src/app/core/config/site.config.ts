@@ -9,8 +9,8 @@ export const SITE_CONFIG = {
     registration: '0475569000409',
     address: '171 Moo 13, Ban Non Sung, Phang Khwang, Mueang Sakon Nakhon, Sakon Nakhon 47000',
   },
-  whatsappNumber: '48600000000',
-  whatsappDisplay: '+48 600 000 000',
+  whatsappNumber: '66883128162',
+  whatsappDisplay: '+66 88 312 8162',
   supportedLocales: APP_LOCALES,
   currency: 'USD',
   heroImage:
