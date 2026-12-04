@@ -14,7 +14,7 @@ const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: $localize`:@@title.projectHome:Ever Prime Residences · Apartamenty w Karon, Phuket`,
+    title: $localize`:@@title.projectHome:Apartamenty Tajlandia`,
     loadChildren: () =>
       import('./features/project-home/project-home-module').then((m) => m.ProjectHomeModule),
   },

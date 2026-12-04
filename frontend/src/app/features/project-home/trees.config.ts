@@ -27,7 +27,7 @@ export const TREES = {
   anchor: 'the-trees',
   titleLead: 'The',
   titleAccent: 'Trees',
-  heroPlace: $localize`:@@project.trees.heroPlace:Apartamenty hotelowe w Bang Tao`,
+  heroPlace: $localize`:@@project.trees.heroPlace:Apartamenty hotelowe Bang Tao / Phuket`,
   heroSubtitle: $localize`:@@project.trees.heroSubtitle:296 apartamentów hotelowych w 17 niskich budynkach, 5 minut od plaży Bang Tao, z pełną obsługą hotelową.`,
   developer: 'The Trees Residence by Anocha Co., Ltd.',
   address: 'Bang Tao, Cherng Talay, Phuket',
