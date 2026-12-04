@@ -6,6 +6,7 @@ import { createNotifier } from './notifications/notifier.js';
 import { createApartmentRepository, createCityRepository } from './repositories/apartments.js';
 import { createArticleRepository } from './repositories/articles.js';
 import { createMongoInquiryStore } from './store/mongo-inquiry-store.js';
+import { createVisitStore } from './store/visit-store.js';
 
 /** Wires every dependency of `createApp` from one database handle and the loaded config. */
 export function createServices(db, config, { logger = console } = {}) {
@@ -16,6 +17,7 @@ export function createServices(db, config, { logger = console } = {}) {
     articles: createArticleRepository(db),
     cities: createCityRepository(db),
     inquiryStore: createMongoInquiryStore(db),
+    visits: createVisitStore(db),
     notifier: createNotifier(config.notifications, { logger }),
     mail: createMailbox({
       zoho: createZohoMail(config.mail),

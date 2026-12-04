@@ -1,9 +1,11 @@
 <header
   class="z-40 w-full transition-colors"
   [class]="
-    overlay() && !menuOpen()
-      ? 'absolute inset-x-0 top-0 text-white'
-      : 'sticky top-0 border-b border-sand-200 bg-sand-50/95 text-ink backdrop-blur'
+    onHero()
+      ? 'fixed inset-x-0 top-0 text-white'
+      : overlay()
+        ? 'fixed inset-x-0 top-0 border-b border-sand-200 bg-sand-50/95 text-ink backdrop-blur'
+        : 'sticky top-0 border-b border-sand-200 bg-sand-50/95 text-ink backdrop-blur'
   "
 >
   <div class="relative flex h-16 w-full items-center px-4 sm:px-6">
@@ -17,7 +19,7 @@
         <span class="block font-serif text-lg font-semibold" i18n="@@brand.name">Apartamenty</span>
         <span
           class="block text-[10px] font-semibold tracking-[0.35em] uppercase"
-          [class]="overlay() && !menuOpen() ? 'text-white/80' : 'text-bronze-600'"
+          [class]="onHero() ? 'text-white/80' : 'text-bronze-600'"
           i18n="@@brand.country"
           >Tajlandia</span
         >
@@ -61,58 +63,75 @@
     </nav>
 
     <div class="relative z-10 ml-auto flex items-center gap-2">
-      <div class="hidden items-center gap-3 text-right leading-tight md:flex">
-        @if (weather(); as forecast) {
-          <p class="text-right leading-tight">
-            <span class="flex items-center justify-end gap-1.5">
-              <app-icon [name]="weatherIcon(forecast.kind)" [size]="16" />
-              <span
-                class="text-[10px] font-semibold tracking-wide uppercase"
-                [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
-                i18n="@@header.weatherPlace"
-                >Phuket</span
-              >
-            </span>
-            <span class="block text-xs font-semibold tabular-nums">
-              {{ forecast.temperature }}°
-              @switch (forecast.kind) {
-                @case ('clear') {
-                  <span i18n="@@weather.clear">Słonecznie</span>
-                }
-                @case ('partly') {
-                  <span i18n="@@weather.partly">Częściowo</span>
-                }
-                @case ('fog') {
-                  <span i18n="@@weather.fog">Mgła</span>
-                }
-                @case ('drizzle') {
-                  <span i18n="@@weather.drizzle">Mżawka</span>
-                }
-                @case ('rain') {
-                  <span i18n="@@weather.rain">Deszcz</span>
-                }
-                @case ('showers') {
-                  <span i18n="@@weather.showers">Przelotnie</span>
-                }
-                @case ('storm') {
-                  <span i18n="@@weather.storm">Burza</span>
-                }
-                @default {
-                  <span i18n="@@weather.cloudy">Pochmurno</span>
-                }
-              }
-            </span>
+      <div class="flex items-start gap-6 text-right">
+        @if (siteVisits() !== null) {
+          <p>
+            <span
+              class="flex h-4 items-center justify-end text-[10px] font-semibold tracking-wide uppercase"
+              [class]="onHero() ? 'text-white/70' : 'text-muted'"
+              i18n="@@header.visits"
+              >Wejścia</span
+            >
+            <span class="mt-0.5 block text-xs leading-4 font-semibold tabular-nums">{{
+              siteVisits()
+            }}</span>
           </p>
         }
-        <p>
-          <span
-            class="block text-[10px] font-semibold tracking-wide uppercase"
-            [class]="overlay() && !menuOpen() ? 'text-white/70' : 'text-muted'"
-            i18n="@@header.thailandTime"
-            >Czas w Tajlandii</span
-          >
-          <time class="block text-xs font-semibold tabular-nums">{{ thailandNow() }}</time>
-        </p>
+        <div class="hidden items-start gap-6 md:flex">
+          @if (weather(); as forecast) {
+            <p>
+              <span class="flex h-4 items-center justify-end gap-1.5">
+                <app-icon [name]="weatherIcon(forecast.kind)" [size]="16" />
+                <span
+                  class="text-[10px] font-semibold tracking-wide uppercase"
+                  [class]="onHero() ? 'text-white/70' : 'text-muted'"
+                  i18n="@@header.weatherPlace"
+                  >Phuket</span
+                >
+              </span>
+              <span class="mt-0.5 block text-xs leading-4 font-semibold whitespace-nowrap tabular-nums">
+                {{ forecast.temperature }}°
+                @switch (forecast.kind) {
+                  @case ('clear') {
+                    <span i18n="@@weather.clear">Słonecznie</span>
+                  }
+                  @case ('partly') {
+                    <span i18n="@@weather.partly">Częściowo</span>
+                  }
+                  @case ('fog') {
+                    <span i18n="@@weather.fog">Mgła</span>
+                  }
+                  @case ('drizzle') {
+                    <span i18n="@@weather.drizzle">Mżawka</span>
+                  }
+                  @case ('rain') {
+                    <span i18n="@@weather.rain">Deszcz</span>
+                  }
+                  @case ('showers') {
+                    <span i18n="@@weather.showers">Przelotnie</span>
+                  }
+                  @case ('storm') {
+                    <span i18n="@@weather.storm">Burza</span>
+                  }
+                  @default {
+                    <span i18n="@@weather.cloudy">Pochmurno</span>
+                  }
+                }
+              </span>
+            </p>
+          }
+          <p>
+            <span
+              class="flex h-4 items-center justify-end text-[10px] font-semibold tracking-wide uppercase"
+              [class]="onHero() ? 'text-white/70' : 'text-muted'"
+              i18n="@@header.thailandTime"
+              >Czas w Tajlandii</span
+            >
+            <time class="mt-0.5 block text-xs leading-4 font-semibold whitespace-nowrap tabular-nums">{{
+              thailandNow()
+            }}</time>
+          </p>
+        </div>
       </div>
       @if (showBook()) {
         <a
@@ -127,7 +146,7 @@
         <button
           type="button"
           class="flex cursor-pointer items-center gap-2 rounded-full border-0 py-1.5 pr-3 pl-2 text-xs font-semibold focus:outline-none"
-          [class]="overlay() && !menuOpen() ? 'bg-white/15 text-white' : 'bg-sand-100 text-ink'"
+          [class]="onHero() ? 'bg-white/15 text-white' : 'bg-sand-100 text-ink'"
           i18n-aria-label="@@nav.language"
           aria-label="Język"
           aria-haspopup="listbox"
@@ -165,6 +184,27 @@
           </ul>
         }
       </div>
+      }
+      @if (loggedIn()) {
+        <div class="flex items-center gap-2">
+          <span
+            class="text-xs font-semibold whitespace-nowrap"
+            [class]="onHero() ? 'text-white/80' : 'text-muted'"
+            i18n="@@header.loggedAsAdmin"
+            >Logged as admin</span
+          >
+          <button
+            type="button"
+            class="rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+            [class]="
+              onHero() ? 'bg-white/15 text-white' : 'text-bronze-600 hover:bg-bronze-500/10'
+            "
+            (click)="logout()"
+            i18n="@@admin.logout"
+          >
+            Wyloguj
+          </button>
+        </div>
       }
       <button
         type="button"

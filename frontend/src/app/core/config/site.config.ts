@@ -2,7 +2,13 @@ import { APP_LOCALES, AppLocale } from '../models/apartment.model';
 
 export const SITE_CONFIG = {
   name: 'Apartamenty Tajlandia',
-  email: 'kontakt@apartamenty-tajlandia.pl',
+  email: 'info@thaipartments.com',
+  owner: {
+    name: 'KUBIZNA CONSTRUCTION COMPANY LIMITED',
+    nameLocal: 'บริษัท คุบิซนา คอนสตรัคชั่น จำกัด',
+    registration: '0475569000409',
+    address: '171 Moo 13, Ban Non Sung, Phang Khwang, Mueang Sakon Nakhon, Sakon Nakhon 47000',
+  },
   whatsappNumber: '48600000000',
   whatsappDisplay: '+48 600 000 000',
   supportedLocales: APP_LOCALES,

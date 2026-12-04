@@ -60,6 +60,12 @@
           } @else {
             <span class="chip" i18n="@@admin.inquiryGeneral">Pytanie ogólne</span>
           }
+          @if (inquiry.bedrooms) {
+            <span class="chip">{{ bedroomLabels[inquiry.bedrooms] }}</span>
+          }
+          @if (inquiry.priceLimit) {
+            <span class="chip" i18n="@@admin.inquiryPriceLimit">Limit: {{ inquiry.priceLimit | price }}</span>
+          }
           @if (inquiry.interest) {
             <span class="chip !bg-bronze-500/10 !text-bronze-700">{{
               interestLabels[inquiry.interest]

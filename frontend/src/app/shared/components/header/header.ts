@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { LOCALE_NAMES, SITE_CONFIG } from '../../../core/config/site.config';
+import { AdminAuthService } from '../../../core/services/admin-auth.service';
 import { LocaleService } from '../../../core/services/locale.service';
+import { VisitService } from '../../../core/services/visit.service';
 import { IconName } from '../icon/icon';
 
 @Component({
@@ -14,10 +16,15 @@ import { IconName } from '../icon/icon';
 })
 export class HeaderComponent {
   private readonly router = inject(Router);
+  private readonly visits = inject(VisitService);
+  private readonly auth = inject(AdminAuthService);
+  protected readonly loggedIn = this.auth.loggedIn;
   protected readonly locale = inject(LocaleService);
   protected readonly siteName = SITE_CONFIG.name;
   protected readonly localeNames = LOCALE_NAMES;
   protected readonly menuOpen = signal(false);
+  /** Home hero is dark, so the bar stays clear until the page moves. */
+  protected readonly scrolled = signal(false);
   protected readonly languageOpen = signal(false);
   /** Date and clock in Thailand (ICT, UTC+7), refreshed every second. */
   protected readonly thailandNow = signal('');
@@ -40,6 +47,15 @@ export class HeaderComponent {
     effect(() => {
       if (!this.overlay()) this.languageOpen.set(false);
     });
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
+      this.recordSiteVisit();
+    });
+    this.recordSiteVisit();
+  }
+
+  private recordSiteVisit(): void {
+    const path = this.router.url.split(/[?#]/)[0];
+    if (!path.startsWith('/admin')) this.visits.recordSite();
   }
 
   /** Over the home hero the header is transparent with light text. */
@@ -51,7 +67,17 @@ export class HeaderComponent {
     { initialValue: isHomeUrl(this.router.url) },
   );
 
-  /** The booking button stays off the home hero and off Oferta, Blog and Kontakt. */
+  /** Light text only while the bar sits on the dark hero. */
+  protected readonly onHero = computed(
+    () => this.overlay() && !this.menuOpen() && !this.scrolled(),
+  );
+
+  /** Site entries, visible only while the admin is logged in. */
+  protected readonly siteVisits = computed(() =>
+    this.auth.loggedIn() ? (this.visits.counts()?.site ?? null) : null,
+  );
+
+  /** The booking button stays off the home hero and the admin panel. */
   protected readonly showBook = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -59,6 +85,12 @@ export class HeaderComponent {
     ),
     { initialValue: showsBookButton(this.router.url) },
   );
+
+  protected logout(): void {
+    const path = this.router.url.split(/[?#]/)[0];
+    this.auth.logout();
+    if (path.startsWith('/admin')) this.router.navigate(['/admin/logowanie']);
+  }
 
   protected switchLocale(value: string): void {
     this.languageOpen.set(false);
@@ -68,6 +100,12 @@ export class HeaderComponent {
 
   protected toggleLanguage(): void {
     this.languageOpen.update((open) => !open);
+  }
+
+  @HostListener('window:scroll')
+  protected onScroll(): void {
+    const next = window.scrollY > 12;
+    if (next !== this.scrolled()) this.scrolled.set(next);
   }
 
   @HostListener('document:click', ['$event.target'])
@@ -161,8 +199,6 @@ function isHomeUrl(url: string): boolean {
 
 function showsBookButton(url: string): boolean {
   const path = url.split(/[?#]/)[0];
-  if (path === '/' || path === '') return false;
-  return !['/apartamenty', '/blog', '/kontakt'].some(
-    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-  );
+  if (path === '/' || path === '' || path === '/admin' || path.startsWith('/admin/')) return false;
+  return true;
 }

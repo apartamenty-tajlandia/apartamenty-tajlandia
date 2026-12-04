@@ -60,6 +60,15 @@ export function createNotifier({ email, whatsapp, adminUrl }, { logger = console
   };
 }
 
+const BEDROOM_LABELS = {
+  any: 'dowolny',
+  1: '1 bedroom',
+  2: '2 bedroom',
+  3: '3 bedroom',
+  4: '4 bedroom',
+  penthouse: 'Penthouse',
+};
+
 const INTEREST_LABELS = {
   info: 'prośba o informacje',
   viewing: 'oglądanie na miejscu',
@@ -79,6 +88,8 @@ function describe(inquiry, adminUrl) {
     inquiry.country && `Kraj: ${inquiry.country}`,
     `Język strony: ${inquiry.locale}`,
     inquiry.type === 'offer' && `Interesuje go: ${INTEREST_LABELS[inquiry.interest]}`,
+    inquiry.bedrooms && `Rodzaj apartamentu: ${BEDROOM_LABELS[inquiry.bedrooms]}`,
+    inquiry.priceLimit && `Limit ceny: ${inquiry.priceLimit} USD`,
     inquiry.preferredDate && `Preferowany termin: ${inquiry.preferredDate}`,
     inquiry.message && `\n${inquiry.message}`,
     adminUrl && `\nPanel: ${adminUrl}`,

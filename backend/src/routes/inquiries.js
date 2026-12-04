@@ -46,10 +46,14 @@ export function createInquiriesRouter({ store, apartments, notifier }) {
     recentSubmissions.set(fingerprint, now);
 
     try {
-      if (inquiry.type === 'offer' && !(await apartments.isPublished(inquiry.apartmentSlug))) {
-        recentSubmissions.delete(fingerprint);
-        res.status(409).json({ ok: false, error: 'unavailable' });
-        return;
+      if (inquiry.type === 'offer') {
+        delete inquiry.bedrooms;
+        delete inquiry.priceLimit;
+        if (!(await apartments.isPublished(inquiry.apartmentSlug))) {
+          recentSubmissions.delete(fingerprint);
+          res.status(409).json({ ok: false, error: 'unavailable' });
+          return;
+        }
       }
       const saved = await store.save(inquiry);
       notifier?.notifyInquiry(saved);

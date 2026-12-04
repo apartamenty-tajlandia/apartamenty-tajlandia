@@ -27,7 +27,7 @@ import { MailError } from '../mail/zoho-mail.js';
 
 const loginSchema = z.object({ password: z.string().min(1).max(200) });
 
-export function createAdminRouter({ auth, apartments, articles, cities, inquiries, mail }) {
+export function createAdminRouter({ auth, apartments, articles, cities, inquiries, mail, visits }) {
   const router = Router();
 
   router.use((_req, res, next) => {
@@ -57,6 +57,14 @@ export function createAdminRouter({ auth, apartments, articles, cities, inquirie
   const mailLimiter = limiter({ windowMs: 60_000, limit: 20 });
 
   router.get('/session', (_req, res) => res.json({ ok: true }));
+
+  router.get('/visits', async (_req, res, next) => {
+    try {
+      res.json(await visits.counts());
+    } catch (err) {
+      next(err);
+    }
+  });
 
   router.get('/cities', async (_req, res) => {
     res.json(await cities.list());

@@ -5,7 +5,7 @@ import {
   OwnershipType,
   PropertyType,
 } from '../models/apartment.model';
-import { InquiryInterest } from '../models/inquiry.model';
+import { InquiryBedrooms, InquiryInterest } from '../models/inquiry.model';
 
 export const AMENITY_LABELS: Record<AmenityId, string> = {
   'private-pool': $localize`:@@amenity.privatePool:Prywatny basen`,
@@ -52,6 +52,15 @@ export const SORT_LABELS: Record<ApartmentSort, string> = {
   'price-desc': $localize`:@@list.sortPriceDesc:Cena: od najwyższej`,
   newest: $localize`:@@list.sortNewest:Najnowsze`,
   yield: $localize`:@@list.sortYield:Najwyższy zwrot z najmu`,
+};
+
+export const BEDROOM_LABELS: Record<InquiryBedrooms, string> = {
+  any: $localize`:@@inquiry.bedrooms.any:Dowolny`,
+  '1': $localize`:@@inquiry.bedrooms.1:1 bedroom`,
+  '2': $localize`:@@inquiry.bedrooms.2:2 bedroom`,
+  '3': $localize`:@@inquiry.bedrooms.3:3 bedroom`,
+  '4': $localize`:@@inquiry.bedrooms.4:4 bedroom`,
+  penthouse: $localize`:@@inquiry.bedrooms.penthouse:Penthouse`,
 };
 
 export const INTEREST_LABELS: Record<InquiryInterest, string> = {

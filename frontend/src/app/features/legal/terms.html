@@ -1,0 +1,58 @@
+<article class="container-page max-w-3xl pt-10 pb-16">
+  <p class="eyebrow" i18n="@@legal.terms.eyebrow">UE 2016/679</p>
+  <h1 class="mt-2 text-4xl font-semibold" i18n="@@legal.terms.title">Regulamin</h1>
+
+  <div class="mt-8 space-y-3 text-sm leading-relaxed">
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.operatorTitle">Operator</h2>
+    <p>
+      <span i18n="@@legal.terms.operatorLead">Stronę prowadzi</span>
+      {{ site.owner.name }} ({{ site.owner.nameLocal }}).
+      <span i18n="@@legal.privacy.registration">Numer rejestracyjny:</span>
+      {{ site.owner.registration }}.
+      <span i18n="@@legal.privacy.address">Adres:</span>
+      {{ site.owner.address }}, <span i18n="@@legal.country">Tajlandia</span>.
+      <span i18n="@@legal.privacy.contact">Kontakt:</span>
+      <a class="text-bronze-700 hover:underline" [href]="'mailto:' + site.email">{{ site.email }}</a>.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.siteTitle">Czym jest strona</h2>
+    <p i18n="@@legal.terms.site">
+      thaipartments.com pokazuje informacje o apartamentach w Tajlandii. Opis, cena i forma własności mają charakter informacyjny. Umowa powstaje dopiero wtedy, gdy strony ją zawrą. Wysłanie formularza nie jest umową.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.offersTitle">Oferty</h2>
+    <p i18n="@@legal.terms.offers">
+      Ceny i dostępność mogą się zmienić. Zdjęcia i opisy pokazują typ lokalu. Przed zakupem sprawdzamy stan prawny. Informacje na stronie nie zastępują porady prawnej ani podatkowej.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.formTitle">Formularz</h2>
+    <p i18n="@@legal.terms.form">
+      Podajesz prawdziwe dane. Nie wolno wysyłać treści bezprawnych. Możemy nie odpowiadać na wiadomość, która nie dotyczy oferty.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.copyrightTitle">Prawa autorskie</h2>
+    <p i18n="@@legal.terms.copyright">
+      Teksty, układ strony i materiały ofert należą do operatora albo do podmiotów, które wyraziły na nie zgodę. Nie wolno kopiować ich w celach komercyjnych bez zgody.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.liabilityTitle">Odpowiedzialność</h2>
+    <p i18n="@@legal.terms.liability">
+      Dbamy o to, żeby informacje były aktualne. Nie odpowiadamy za przerwy w działaniu strony ani za decyzje podjęte wyłącznie na podstawie opisu oferty.
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.gdprTitle">Rozporządzenie (UE) 2016/679</h2>
+    <p i18n="@@legal.terms.gdpr">
+      Zasady przetwarzania danych opisuje polityka prywatności. Przysługują Ci prawa z rozporządzenia (UE) 2016/679, w tym prawo dostępu, sprostowania, usunięcia oraz skargi do organu nadzorczego na podstawie art. 77. Wniosek wyślij na adres e-mail operatora.
+    </p>
+    <p>
+      <a routerLink="/polityka-prywatnosci" class="font-semibold text-bronze-700 hover:underline" i18n="@@legal.terms.privacyLink">
+        Polityka prywatności
+      </a>
+    </p>
+
+    <h2 class="pt-4 text-lg font-semibold" i18n="@@legal.terms.lawTitle">Prawo</h2>
+    <p i18n="@@legal.terms.law">
+      Operator ma siedzibę w Tajlandii. Ten regulamin nie odbiera konsumentowi z Unii Europejskiej ochrony, której nie można wyłączyć umową, zgodnie z art. 6 rozporządzenia Parlamentu Europejskiego i Rady (WE) nr 593/2008 (Rzym I).
+    </p>
+  </div>
+</article>

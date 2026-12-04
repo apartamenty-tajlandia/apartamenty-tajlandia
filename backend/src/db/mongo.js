@@ -37,6 +37,9 @@ export async function ensureIndexes(db) {
       { key: { updatedAt: -1 }, name: 'updated' },
     ]),
     db.collection('cities').createIndexes([{ key: { sortOrder: 1 }, name: 'sort_order' }]),
+    db.collection('visit_counters').createIndexes([
+      { key: { kind: 1, slug: 1 }, name: 'kind_slug', unique: true },
+    ]),
     db.collection('inquiries').createIndexes([
       { key: { createdAt: -1 }, name: 'created' },
       { key: { status: 1, createdAt: -1 }, name: 'status_created' },

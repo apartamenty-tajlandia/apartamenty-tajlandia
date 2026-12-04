@@ -37,6 +37,14 @@ const routes: Routes = [
     loadChildren: () => import('./features/admin/admin-module').then((m) => m.AdminModule),
   },
   {
+    path: 'polityka-prywatnosci',
+    loadChildren: () => import('./features/legal/legal-module').then((m) => m.PrivacyModule),
+  },
+  {
+    path: 'regulamin',
+    loadChildren: () => import('./features/legal/legal-module').then((m) => m.TermsModule),
+  },
+  {
     path: '**',
     component: NotFoundComponent,
     title: $localize`:@@title.notFound:Nie znaleziono · Apartamenty Tajlandia`,

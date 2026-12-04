@@ -37,8 +37,8 @@ export class HttpApartmentRepository extends ApartmentRepository {
   /** City counts change rarely; one request per page load is enough. */
   private readonly cities$ = this.get<CitySummary[]>('/cities').pipe(shareReplay(1));
 
-  search(filter: ApartmentFilter, page: number): Observable<Page<ApartmentSummary>> {
-    let params = new HttpParams().set('page', page).set('limit', LIST_PAGE_SIZE);
+  search(filter: ApartmentFilter, page: number, limit = LIST_PAGE_SIZE): Observable<Page<ApartmentSummary>> {
+    let params = new HttpParams().set('page', page).set('limit', limit);
     for (const key of FILTER_KEYS) {
       const value = filter[key];
       if (value !== undefined) params = params.set(key, value);

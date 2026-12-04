@@ -90,6 +90,30 @@
       />
     </div>
   </div>
+  @if (!apt) {
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class="block">
+        <span class="field-label" i18n="@@inquiry.bedrooms">Rodzaj apartamentu</span>
+        <select formControlName="bedrooms" class="field">
+          @for (option of bedrooms; track option) {
+            <option [value]="option">{{ bedroomLabels[option] }}</option>
+          }
+        </select>
+      </label>
+      <div>
+        <label class="block">
+          <span class="field-label" i18n="@@inquiry.priceLimit">Limit ceny</span>
+          <select formControlName="priceLimit" class="field">
+            <option value="" i18n="@@inquiry.priceAny">Dowolny</option>
+            @for (limit of priceLimits(); track limit) {
+              <option [value]="limit" i18n="@@inquiry.priceUpTo">Do {{ limit | price }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </div>
+  }
+
   <div>
     <label class="sr-only" for="inquiry-message" i18n="@@inquiry.messageLabel">Wiadomość</label>
     @if (apt) {

@@ -11,12 +11,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { finalize } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { whatsappLink } from '../../../core/config/site.config';
-import { INTEREST_LABELS } from '../../../core/i18n/listing-labels';
+import { ApartmentRepository } from '../../../core/data/apartment-repository';
+import { BEDROOM_LABELS, INTEREST_LABELS } from '../../../core/i18n/listing-labels';
 import { Apartment } from '../../../core/models/apartment.model';
 import {
+  INQUIRY_BEDROOMS,
   INQUIRY_INTERESTS,
+  InquiryBedrooms,
   InquiryInterest,
   InquiryRequest,
 } from '../../../core/models/inquiry.model';
@@ -36,6 +39,7 @@ import { todayIso } from '../../../core/utils/date.utils';
 })
 export class InquiryFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
+  private readonly apartments = inject(ApartmentRepository);
   private readonly inquiries = inject(InquiryService);
   private readonly locale = inject(LocaleService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -47,9 +51,12 @@ export class InquiryFormComponent implements OnInit {
 
   protected readonly interests = INQUIRY_INTERESTS;
   protected readonly interestLabels = INTEREST_LABELS;
+  protected readonly bedrooms = INQUIRY_BEDROOMS;
+  protected readonly bedroomLabels = BEDROOM_LABELS;
   protected readonly today = todayIso();
   protected readonly sending = signal(false);
   protected readonly submitted = signal(false);
+  protected readonly priceLimits = signal<number[]>([]);
   protected readonly captchaId = signal('');
   protected readonly captchaImage = signal<SafeUrl | null>(null);
 
@@ -60,6 +67,8 @@ export class InquiryFormComponent implements OnInit {
     email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
     phone: ['', [Validators.maxLength(40)]],
     country: ['', [Validators.maxLength(60)]],
+    bedrooms: ['any' as InquiryBedrooms],
+    priceLimit: [''],
     message: ['', [Validators.maxLength(2000)]],
     website: [''],
     captchaAnswer: ['', [Validators.required, Validators.minLength(4), Validators.maxLength(8)]],
@@ -74,6 +83,13 @@ export class InquiryFormComponent implements OnInit {
     if (!this.apartment()) {
       this.form.controls.message.addValidators([Validators.required, Validators.minLength(10)]);
       this.form.controls.message.updateValueAndValidity();
+      this.apartments
+        .search({ sort: 'price-asc' }, 1, 48)
+        .pipe(
+          catchError(() => of({ items: [], total: 0, page: 1, limit: 48 })),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe((page) => this.priceLimits.set(priceBands(page.items.map((item) => item.price))));
     }
     this.loadCaptcha();
     this.destroyRef.onDestroy(() => this.revokeCaptcha());
@@ -117,6 +133,10 @@ export class InquiryFormComponent implements OnInit {
       phone: value.phone || undefined,
       country: value.country || undefined,
       message: value.message || undefined,
+      ...(!apartment && {
+        bedrooms: value.bedrooms,
+        ...(value.priceLimit ? { priceLimit: Number(value.priceLimit) } : {}),
+      }),
       locale: this.locale.current,
       website: value.website || undefined,
       captchaId: this.captchaId(),
@@ -150,6 +170,14 @@ export class InquiryFormComponent implements OnInit {
     if (this.captchaObjectUrl) URL.revokeObjectURL(this.captchaObjectUrl);
     this.captchaObjectUrl = null;
   }
+}
+
+const PRICE_STEP_USD = 10_000;
+
+/** One ceiling per listing price, rounded to the nearest 10 000 USD. */
+function priceBands(prices: number[]): number[] {
+  const bands = new Set(prices.map((price) => Math.round(price / PRICE_STEP_USD) * PRICE_STEP_USD));
+  return [...bands].filter((band) => band > 0).sort((left, right) => left - right);
 }
 
 function notInPast(control: AbstractControl<string>): ValidationErrors | null {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, catchError, switchMap } from 'rxjs';
 import { LOCALE_NAMES } from '../../../core/config/site.config';
-import { INTEREST_LABELS } from '../../../core/i18n/listing-labels';
+import { BEDROOM_LABELS, INTEREST_LABELS } from '../../../core/i18n/listing-labels';
 import { ADMIN_PAGE_SIZE, AdminApiService } from '../admin-api.service';
 import { INQUIRY_STATUSES, InquiryRecord, InquiryStatus } from '../admin.model';
 
@@ -26,6 +26,7 @@ export class AdminInquiryListComponent {
   protected readonly statuses = INQUIRY_STATUSES;
   protected readonly statusLabels = INQUIRY_STATUS_LABELS;
   protected readonly interestLabels = INTEREST_LABELS;
+  protected readonly bedroomLabels = BEDROOM_LABELS;
   protected readonly localeNames = LOCALE_NAMES;
   protected readonly query = signal<{ status: InquiryStatus | ''; page: number }>({
     status: 'new',

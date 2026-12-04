@@ -12,6 +12,7 @@ import {
 } from '../../../core/i18n/listing-labels';
 import { Apartment } from '../../../core/models/apartment.model';
 import { parseYearMonth } from '../../../core/utils/date.utils';
+import { VisitService } from '../../../core/services/visit.service';
 import { mediaPath } from '../../../core/utils/media-url';
 
 @Component({
@@ -25,6 +26,7 @@ export class ApartmentDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly title = inject(Title);
+  private readonly visits = inject(VisitService);
 
   protected readonly amenityLabels = AMENITY_LABELS;
   protected readonly typeLabels = PROPERTY_TYPE_LABELS;
@@ -61,6 +63,7 @@ export class ApartmentDetailComponent {
       const apartment = this.apartment();
       if (apartment) {
         this.title.setTitle(`${apartment.title} · ${SITE_CONFIG.name}`);
+        this.visits.recordApartment(apartment.slug);
       }
     });
   }

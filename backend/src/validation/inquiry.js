@@ -6,6 +6,8 @@ export const INQUIRY_STATUSES = ['new', 'answered', 'archived'];
 
 export const INQUIRY_INTERESTS = ['info', 'viewing', 'video-call'];
 
+export const INQUIRY_BEDROOMS = ['any', '1', '2', '3', '4', 'penthouse'];
+
 export const inquirySchema = z
   .object({
     type: z.enum(['offer', 'contact']),
@@ -14,6 +16,8 @@ export const inquirySchema = z
     phone: z.string().trim().max(40).optional().default(''),
     country: z.string().trim().max(60).optional().default(''),
     message: z.string().trim().max(2000).optional().default(''),
+    bedrooms: z.enum(INQUIRY_BEDROOMS).optional(),
+    priceLimit: z.number().int().min(1).max(100_000_000).optional(),
     apartmentSlug: slug.optional(),
     interest: z.enum(INQUIRY_INTERESTS).optional(),
     preferredDate: isoDate.optional(),

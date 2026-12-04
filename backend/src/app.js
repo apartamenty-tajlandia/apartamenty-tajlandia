@@ -6,6 +6,7 @@ import { createAdminRouter } from './routes/admin.js';
 import { createApartmentsRouter, createCitiesRouter } from './routes/apartments.js';
 import { createArticlesRouter } from './routes/articles.js';
 import { createInquiriesRouter } from './routes/inquiries.js';
+import { createVisitsRouter } from './routes/visits.js';
 
 export function createApp({
   allowedOrigins,
@@ -16,6 +17,7 @@ export function createApp({
   inquiryStore,
   notifier,
   mail,
+  visits,
 }) {
   const app = express();
 
@@ -42,6 +44,11 @@ export function createApp({
   app.use('/api/cities', createCitiesRouter({ cities }));
   app.use('/api/articles', createArticlesRouter({ articles }));
   app.use(
+    '/api/visits',
+    express.json({ limit: '1kb' }),
+    createVisitsRouter({ visits, apartments }),
+  );
+  app.use(
     '/api/inquiries',
     express.json({ limit: '10kb' }),
     createInquiriesRouter({ store: inquiryStore, apartments, notifier }),
@@ -56,7 +63,7 @@ export function createApp({
       }
       express.json({ limit: '400kb' })(req, res, next);
     },
-    createAdminRouter({ auth, apartments, articles, cities, inquiries: inquiryStore, mail }),
+    createAdminRouter({ auth, apartments, articles, cities, inquiries: inquiryStore, mail, visits }),
   );
 
   app.use((_req, res) => {

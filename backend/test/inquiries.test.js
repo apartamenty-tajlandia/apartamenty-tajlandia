@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { inquirySchema } from '../src/validation/inquiry.js';
 import { futureDate, startTestServer, withCaptcha } from './helpers.js';
 
 describe('POST /api/inquiries', () => {
@@ -24,6 +25,8 @@ describe('POST /api/inquiries', () => {
       email: 'john@example.com',
       country: 'United Kingdom',
       apartmentSlug: 'kata-ocean-residence-2br',
+      bedrooms: '3',
+      priceLimit: 1000,
       interest: 'viewing',
       preferredDate: futureDate(30),
       locale: 'en',
@@ -34,6 +37,8 @@ describe('POST /api/inquiries', () => {
     assert.equal(stored._id.toHexString(), id);
     assert.equal(stored.status, 'new');
     assert.equal(stored.country, 'United Kingdom');
+    assert.equal(stored.bedrooms, undefined);
+    assert.equal(stored.priceLimit, undefined);
     assert.equal(notified.length, 1);
   });
 
@@ -43,8 +48,13 @@ describe('POST /api/inquiries', () => {
       name: 'Anna',
       email: 'anna@example.com',
       message: 'Dzień dobry, mam pytanie.',
+      bedrooms: '2',
+      priceLimit: 250000,
     };
     assert.equal((await post(body)).status, 201);
+    const stored = await api.db.collection('inquiries').findOne({ email: 'anna@example.com' });
+    assert.equal(stored.bedrooms, '2');
+    assert.equal(stored.priceLimit, 250000);
     assert.equal((await post(body)).status, 409);
   });
 
@@ -164,5 +174,26 @@ describe('inquiry captcha', () => {
     });
     assert.equal(reused.status, 400);
     assert.equal((await reused.json()).error, 'captcha');
+  });
+});
+
+describe('inquiry budget', () => {
+  const base = {
+    type: 'contact',
+    name: 'Anna',
+    email: 'anna@example.com',
+    message: 'Szukam mieszkania.',
+    captchaId: 'a'.repeat(32),
+    captchaAnswer: 'ABCD',
+  };
+
+  it('accepts a bedroom choice and a price limit', () => {
+    const parsed = inquirySchema.safeParse({ ...base, bedrooms: 'penthouse', priceLimit: 180000 });
+    assert.equal(parsed.success, true);
+  });
+
+  it('rejects a zero price and an unknown bedroom count', () => {
+    assert.equal(inquirySchema.safeParse({ ...base, priceLimit: 0 }).success, false);
+    assert.equal(inquirySchema.safeParse({ ...base, bedrooms: 'studio' }).success, false);
   });
 });

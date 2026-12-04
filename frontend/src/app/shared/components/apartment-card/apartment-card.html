@@ -59,13 +59,20 @@
         }
         <span class="text-xs text-muted">{{ apt.pricePerM2 | price }} / m²</span>
       </p>
-      <a
-        [routerLink]="['/apartamenty', apt.slug]"
-        class="inline-flex items-center gap-1 text-sm font-semibold text-bronze-600 hover:text-bronze-700"
-      >
-        <span i18n="@@card.view">Zobacz</span>
-        <app-icon name="arrow-right" [size]="14" />
-      </a>
+      <div class="flex flex-col items-end gap-1">
+        @if (visitCount() !== null) {
+          <span class="text-[11px] font-semibold tabular-nums text-muted" i18n="@@card.visits"
+            >Wejścia {{ visitCount() }}</span
+          >
+        }
+        <a
+          [routerLink]="['/apartamenty', apt.slug]"
+          class="inline-flex items-center gap-1 text-sm font-semibold text-bronze-600 hover:text-bronze-700"
+        >
+          <span i18n="@@card.view">Zobacz</span>
+          <app-icon name="arrow-right" [size]="14" />
+        </a>
+      </div>
     </div>
   </div>
 </article>
