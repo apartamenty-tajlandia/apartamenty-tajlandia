@@ -15,6 +15,7 @@ export function createApp({
   cities,
   inquiryStore,
   notifier,
+  mail,
 }) {
   const app = express();
 
@@ -47,9 +48,15 @@ export function createApp({
   );
   app.use(
     '/api/admin',
-    // Articles carry long texts in five languages.
-    express.json({ limit: '400kb' }),
-    createAdminRouter({ auth, apartments, articles, cities, inquiries: inquiryStore }),
+    (req, res, next) => {
+      // Template files arrive as raw bytes. Every other admin body stays a small JSON document.
+      if (req.method === 'POST' && req.path === '/mail/templates') {
+        next();
+        return;
+      }
+      express.json({ limit: '400kb' })(req, res, next);
+    },
+    createAdminRouter({ auth, apartments, articles, cities, inquiries: inquiryStore, mail }),
   );
 
   app.use((_req, res) => {

@@ -48,3 +48,40 @@ export interface InquiryRecord extends Omit<InquiryRequest, 'website'> {
   status: InquiryStatus;
   createdAt: string;
 }
+
+export interface MailFolder {
+  id: string;
+  folderId: string;
+  folderName: string;
+  folderType: string;
+}
+
+export interface MailMessageRow {
+  id: string;
+  folderType: string;
+  folderName: string;
+  direction: 'in' | 'out';
+  from: string;
+  to: string;
+  subject: string;
+  snippet: string;
+  unread: boolean;
+  hasAttachment: boolean;
+  occurredAt: string;
+  bodyStored: boolean;
+}
+
+export interface MailMessage extends MailMessageRow {
+  cc: string;
+  text: string;
+  html: string;
+  attachmentNames?: string[];
+}
+
+export interface MailTemplate {
+  id: string;
+  name: string;
+  fileName: string;
+  contentType: string;
+  size: number;
+}

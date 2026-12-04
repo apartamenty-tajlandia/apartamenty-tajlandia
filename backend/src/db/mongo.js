@@ -41,5 +41,27 @@ export async function ensureIndexes(db) {
       { key: { createdAt: -1 }, name: 'created' },
       { key: { status: 1, createdAt: -1 }, name: 'status_created' },
     ]),
+    db.collection('mail_messages').createIndexes([
+      {
+        key: { zohoMessageId: 1 },
+        name: 'zoho_message',
+        unique: true,
+        partialFilterExpression: { zohoMessageId: { $type: 'string' } },
+      },
+      { key: { folderType: 1, occurredAt: -1, _id: -1 }, name: 'folder_newest' },
+      { key: { occurredAt: -1, _id: -1 }, name: 'newest' },
+      {
+        key: { occurredAt: -1 },
+        name: 'needs_body',
+        partialFilterExpression: { bodyStored: false },
+      },
+    ]),
+    db.collection('mail_folders').createIndexes([
+      { key: { folderId: 1 }, name: 'folder_id', unique: true },
+      { key: { syncedAt: 1 }, name: 'synced' },
+    ]),
+    db.collection('mail_templates').createIndexes([
+      { key: { name: 1 }, name: 'template_name', unique: true },
+    ]),
   ]);
 }

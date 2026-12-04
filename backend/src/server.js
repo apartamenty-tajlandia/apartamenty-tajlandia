@@ -10,6 +10,11 @@ const services = createServices(db, config);
 if (!services.auth.enabled) {
   console.warn('Panel admina wyłączony: ustaw ADMIN_PASSWORD i ADMIN_TOKEN_SECRET.');
 }
+if (!services.mail.enabled) {
+  console.warn(
+    'Poczta wyłączona: ustaw ZOHO_MAIL_CLIENT_ID, ZOHO_MAIL_CLIENT_SECRET i ZOHO_MAIL_REFRESH_TOKEN.',
+  );
+}
 if (!services.notifier.channels.length) {
   console.warn('Powiadomienia wyłączone: ustaw SMTP_* + NOTIFY_EMAIL lub CALLMEBOT_*.');
 }

@@ -26,14 +26,15 @@ export async function startTestServer({ notifier } = {}) {
   await new Promise((resolve) => server.once('listening', resolve));
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
 
-  const request = (path, { method = 'GET', body, token } = {}) =>
+  const request = (path, { method = 'GET', body, raw, contentType, token } = {}) =>
     fetch(`${baseUrl}${path}`, {
       method,
       headers: {
+        ...(raw !== undefined && { 'content-type': contentType }),
         ...(body !== undefined && { 'content-type': 'application/json' }),
         ...(token && { authorization: `Bearer ${token}` }),
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: raw ?? (body !== undefined ? JSON.stringify(body) : undefined),
     });
 
   return {

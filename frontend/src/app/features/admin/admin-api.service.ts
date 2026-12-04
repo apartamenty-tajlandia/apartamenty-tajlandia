@@ -13,9 +13,19 @@ import {
   ArticleInput,
   InquiryRecord,
   InquiryStatus,
+  MailFolder,
+  MailMessage,
+  MailMessageRow,
+  MailTemplate,
 } from './admin.model';
 
 export const ADMIN_PAGE_SIZE = 20;
+
+const MAIL_SEND_DIALOG = withRequestDialog({
+  loadingTitle: $localize`:@@admin.mailSending:Wysyłamy wiadomość…`,
+  successTitle: $localize`:@@admin.mailSent:Wysłano`,
+  errorTitle: $localize`:@@admin.mailSendFailed:Nie udało się wysłać`,
+});
 
 const SAVE_DIALOG = withRequestDialog({
   loadingTitle: $localize`:@@admin.saving:Zapisujemy zmiany…`,
@@ -102,6 +112,81 @@ export class AdminApiService {
     let params = new HttpParams().set('page', page).set('limit', ADMIN_PAGE_SIZE);
     if (status) params = params.set('status', status);
     return this.http.get<Page<InquiryRecord>>(`${this.baseUrl}/inquiries`, { params });
+  }
+
+  syncMail(announce: boolean): Observable<{ imported: number }> {
+    return this.http.post<{ imported: number }>(
+      `${this.baseUrl}/mail/sync`,
+      {},
+      withRequestDialog({
+        loadingTitle: $localize`:@@admin.mailSyncing:Pobieramy pocztę…`,
+        successTitle: announce ? $localize`:@@admin.mailSynced:Poczta zapisana w bazie` : undefined,
+        errorTitle: $localize`:@@admin.mailSyncFailed:Nie udało się pobrać poczty`,
+      }),
+    );
+  }
+
+  listMailFolders(): Observable<MailFolder[]> {
+    return this.http.get<MailFolder[]>(`${this.baseUrl}/mail/folders`);
+  }
+
+  listMail(folder: string, page: number): Observable<Page<MailMessageRow>> {
+    let params = new HttpParams().set('page', page).set('limit', ADMIN_PAGE_SIZE);
+    if (folder) params = params.set('folder', folder);
+    return this.http.get<Page<MailMessageRow>>(`${this.baseUrl}/mail/messages`, { params });
+  }
+
+  getMail(id: string): Observable<MailMessage> {
+    return this.http.get<MailMessage>(`${this.baseUrl}/mail/messages/${encodeURIComponent(id)}`);
+  }
+
+  sendMail(message: {
+    to: string;
+    cc: string;
+    subject: string;
+    text: string;
+    templateIds: string[];
+  }): Observable<unknown> {
+    return this.http.post(`${this.baseUrl}/mail/messages`, message, MAIL_SEND_DIALOG);
+  }
+
+  replyMail(id: string, text: string, templateIds: string[]): Observable<unknown> {
+    return this.http.post(
+      `${this.baseUrl}/mail/messages/${encodeURIComponent(id)}/reply`,
+      { text, templateIds },
+      MAIL_SEND_DIALOG,
+    );
+  }
+
+  listMailTemplates(): Observable<MailTemplate[]> {
+    return this.http.get<MailTemplate[]>(
+      `${this.baseUrl}/mail/templates`,
+      withRequestDialog({
+        loadingTitle: $localize`:@@admin.mailTemplatesLoading:Wczytujemy szablony…`,
+        errorTitle: $localize`:@@admin.mailTemplatesFailed:Nie udało się wczytać szablonów`,
+      }),
+    );
+  }
+
+  saveMailTemplate(name: string, file: File): Observable<MailTemplate> {
+    const params = new HttpParams().set('name', name).set('fileName', file.name);
+    return this.http.post<MailTemplate>(`${this.baseUrl}/mail/templates`, file, {
+      params,
+      headers: { 'Content-Type': file.type },
+      ...withRequestDialog({
+        loadingTitle: $localize`:@@admin.mailTemplateAdding:Zapisujemy szablon…`,
+        successTitle: $localize`:@@admin.mailTemplateAdded:Szablon zapisany`,
+        errorTitle: $localize`:@@admin.mailTemplateAddFailed:Nie udało się zapisać szablonu`,
+      }),
+    });
+  }
+
+  deleteMailTemplate(id: string): Observable<unknown> {
+    return this.http.delete(`${this.baseUrl}/mail/templates/${encodeURIComponent(id)}`, withRequestDialog({
+      loadingTitle: $localize`:@@admin.mailTemplateDeleting:Usuwamy szablon…`,
+      successTitle: $localize`:@@admin.mailTemplateDeleted:Usunięto szablon`,
+      errorTitle: $localize`:@@admin.mailTemplateDeleteFailed:Nie udało się usunąć szablonu`,
+    }));
   }
 
   setInquiryStatus(id: string, status: InquiryStatus): Observable<InquiryRecord> {

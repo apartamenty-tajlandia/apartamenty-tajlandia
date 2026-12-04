@@ -124,6 +124,13 @@ const ERROR_CODES: Record<string, string> = {
   slug_taken: $localize`:@@error.slugTaken:Ten adres (slug) jest już zajęty. Wpisz inny.`,
   unknown_city: $localize`:@@error.unknownCity:Wybrane miasto nie istnieje.`,
   not_found: $localize`:@@error.notFound:Nie znaleziono danych. Mogły zostać usunięte.`,
+  mail_disabled: $localize`:@@error.mailDisabled:Poczta nie jest jeszcze podłączona na serwerze.`,
+  mail_unavailable: $localize`:@@error.mailUnavailable:Nie udało się połączyć ze skrzynką. Spróbuj ponownie za chwilę.`,
+  mail_not_synced: $localize`:@@error.mailNotSynced:Tej wiadomości nie da się jeszcze odpowiedzieć, bo nie ma jej kopii w skrzynce.`,
+  mail_template_missing: $localize`:@@error.mailTemplateMissing:Wybrany szablon już nie istnieje.`,
+  mail_template_type: $localize`:@@error.mailTemplateType:Szablon musi być plikiem PDF, PNG, JPG albo WebP, do 5 MB.`,
+  mail_template_exists: $localize`:@@error.mailTemplateExists:Szablon o tej nazwie już jest.`,
+  mail_template_limit: $localize`:@@error.mailTemplateLimit:Można zapisać najwyżej 20 szablonów.`,
 };
 
 function describeError(error: unknown): string {

@@ -8,6 +8,7 @@ import { AdminApartmentListComponent } from './apartments/admin-apartment-list';
 import { AdminArticleFormComponent } from './articles/admin-article-form';
 import { AdminArticleListComponent } from './articles/admin-article-list';
 import { AdminInquiryListComponent } from './inquiries/admin-inquiry-list';
+import { AdminMailComponent } from './mail/admin-mail';
 import { AdminLayoutComponent } from './layout/admin-layout';
 import { AdminLocaleTabsComponent } from './locale-tabs/admin-locale-tabs';
 import { AdminLoginComponent } from './login/admin-login';
@@ -31,6 +32,7 @@ const routes: Routes = [
       { path: 'blog/nowy', component: AdminArticleFormComponent },
       { path: 'blog/:id', component: AdminArticleFormComponent },
       { path: 'zapytania', component: AdminInquiryListComponent },
+      { path: 'poczta', component: AdminMailComponent },
     ],
   },
 ];
@@ -46,6 +48,7 @@ const routes: Routes = [
     AdminArticleListComponent,
     AdminArticleFormComponent,
     AdminInquiryListComponent,
+    AdminMailComponent,
   ],
   imports: [SharedModule, RouterModule.forChild(routes)],
   providers: [AdminApiService],

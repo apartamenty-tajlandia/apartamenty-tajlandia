@@ -1,0 +1,191 @@
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <h2 class="text-xl font-semibold" i18n="@@admin.mail">Poczta</h2>
+  <div class="flex gap-2">
+    <button type="button" class="btn-primary" (click)="refresh()" i18n="@@admin.mailSync">
+      Pobierz pocztę
+    </button>
+    <button type="button" class="rounded-full px-4 py-2 text-sm font-semibold text-bronze-600 hover:bg-bronze-500/10" (click)="toggleCompose()">
+      @if (composing()) {
+        <span i18n="@@admin.mailClose">Zamknij</span>
+      } @else {
+        <span i18n="@@admin.mailCompose">Nowa wiadomość</span>
+      }
+    </button>
+  </div>
+</div>
+
+@if (mailDisabled()) {
+  <p class="mt-4 rounded-2xl bg-sand-100 px-4 py-3 text-sm" i18n="@@admin.mailDisabled">
+    Poczta nie jest jeszcze podłączona na serwerze. Kopie, które już są w bazie, zostają dostępne.
+  </p>
+}
+
+@if (composing()) {
+  <form class="card mt-4 space-y-3 p-5" [formGroup]="composeForm" (ngSubmit)="send()" novalidate>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.mailTo">Do</span>
+      <input type="email" class="field" formControlName="to" autocomplete="off" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.mailCc">DW</span>
+      <input type="email" class="field" formControlName="cc" autocomplete="off" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.mailSubject">Temat</span>
+      <input type="text" class="field" formControlName="subject" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.mailMessage">Wiadomość</span>
+      <textarea class="field min-h-32" formControlName="text"></textarea>
+    </label>
+    <ng-container *ngTemplateOutlet="attachments" />
+    <button type="submit" class="btn-primary" [disabled]="composeForm.invalid || sending()" i18n="@@admin.mailSend">
+      Wyślij
+    </button>
+  </form>
+}
+
+<section class="card mt-4 p-5">
+  <h3 class="font-semibold" i18n="@@admin.mailTemplates">Szablony załączników</h3>
+  <p class="mt-1 text-sm text-muted" i18n="@@admin.mailTemplateHint">
+    Plik dodany tutaj można dołączyć do nowej wiadomości i do odpowiedzi.
+  </p>
+  <div class="mt-3 flex flex-wrap items-end gap-3">
+    <label class="block min-w-48 flex-1">
+      <span class="field-label" i18n="@@admin.mailTemplateName">Nazwa szablonu</span>
+      <input #templateName type="text" class="field" maxlength="80" />
+    </label>
+    <label class="block">
+      <span class="field-label" i18n="@@admin.mailTemplateFile">Plik</span>
+      <input #templateFile type="file" accept="application/pdf,image/png,image/jpeg,image/webp" />
+    </label>
+    <button type="button" class="btn-primary" (click)="addTemplate(templateName, templateFile)" i18n="@@admin.mailTemplateAdd">
+      Dodaj szablon
+    </button>
+  </div>
+  @if (templates().length) {
+    <ul class="mt-3 space-y-2">
+      @for (template of templates(); track template.id) {
+        <li class="flex items-center justify-between gap-3 text-sm">
+          <span>{{ template.name }} <span class="text-muted">({{ template.fileName }})</span></span>
+          <button type="button" class="text-bronze-600" (click)="removeTemplate(template.id)" i18n="@@admin.mailTemplateDelete">
+            Usuń
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="mt-3 text-sm text-muted" i18n="@@admin.mailTemplateEmpty">Nie ma jeszcze szablonów.</p>
+  }
+</section>
+
+@if (mailbox(); as box) {
+  <div class="mt-4 grid gap-4 lg:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)]">
+    <nav class="flex flex-wrap gap-2 lg:flex-col" i18n-aria-label="@@admin.mailFolders" aria-label="Foldery">
+      @for (folder of foldersOf(box.folders); track folder.folderType) {
+        <button
+          type="button"
+          class="rounded-full px-3 py-1.5 text-left text-sm font-medium"
+          [class]="query().folder === folder.folderType ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+          [attr.aria-pressed]="query().folder === folder.folderType"
+          (click)="selectFolder(folder.folderType)"
+        >
+          {{ folderLabel(folder) }}
+        </button>
+      }
+    </nav>
+
+    <div>
+      @if (box.messages; as messages) {
+        @if (messages.items.length) {
+        <ul class="space-y-2">
+          @for (message of messages.items; track message.id) {
+            <li>
+              <button
+                type="button"
+                class="card w-full p-4 text-left"
+                [class.ring-1]="selectedId() === message.id"
+                [class.ring-bronze-500]="selectedId() === message.id"
+                (click)="open(message)"
+              >
+                <span class="flex items-baseline justify-between gap-3">
+                  <span class="truncate font-semibold" [class.font-bold]="message.unread">
+                    {{ message.direction === 'out' ? message.to : message.from }}
+                  </span>
+                  <span class="shrink-0 text-xs text-muted">{{ message.occurredAt | date: 'short' }}</span>
+                </span>
+                <span class="mt-1 flex items-center gap-2 truncate text-sm">
+                  <span class="truncate">{{ message.subject || noSubject }}</span>
+                  @if (message.hasAttachment) {
+                    <span class="shrink-0 text-xs text-muted" i18n="@@admin.mailHasAttachment">Załącznik</span>
+                  }
+                </span>
+                <span class="mt-1 block truncate text-sm text-muted">{{ message.snippet }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <app-admin-pager
+          [page]="query().page"
+          [total]="messages.total"
+          [limit]="limit"
+          (pageChange)="goTo($event)"
+        />
+        } @else {
+        <p class="text-sm text-muted" i18n="@@admin.mailEmpty">Brak wiadomości.</p>
+        }
+      }
+    </div>
+
+    <div>
+      @if (opened(); as message) {
+        <article class="card p-5">
+          <h3 class="text-lg font-semibold">{{ message.subject || noSubject }}</h3>
+          <p class="mt-1 text-sm text-muted">{{ message.from }} → {{ message.to }}</p>
+          @if (message.attachmentNames?.length) {
+            <ul class="mt-2 text-sm text-muted">
+              @for (name of message.attachmentNames; track name) {
+                <li>{{ name }}</li>
+              }
+            </ul>
+          }
+          @if (message.html) {
+            <div class="mt-4 text-sm" [innerHTML]="message.html"></div>
+          } @else {
+            <p class="mt-4 whitespace-pre-wrap text-sm">{{ message.text }}</p>
+          }
+          <form class="mt-4 space-y-3" [formGroup]="replyForm" (ngSubmit)="reply(message)" novalidate>
+            <label class="block">
+              <span class="field-label" i18n="@@admin.mailReply">Odpowiedz</span>
+              <textarea class="field min-h-24" formControlName="text"></textarea>
+            </label>
+            <ng-container *ngTemplateOutlet="attachments" />
+            <button type="submit" class="btn-primary" [disabled]="replyForm.invalid || sending()" i18n="@@admin.mailSend">
+              Wyślij
+            </button>
+          </form>
+        </article>
+      }
+    </div>
+  </div>
+}
+
+<ng-template #attachments>
+  @if (templates().length) {
+    <fieldset>
+      <legend class="field-label" i18n="@@admin.mailAttach">Dołącz z szablonów</legend>
+      <div class="mt-2 flex flex-wrap gap-3">
+        @for (template of templates(); track template.id) {
+          <label class="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              [checked]="isAttached(template.id)"
+              (change)="toggleTemplate(template.id)"
+            />
+            {{ template.name }}
+          </label>
+        }
+      </div>
+    </fieldset>
+  }
+</ng-template>

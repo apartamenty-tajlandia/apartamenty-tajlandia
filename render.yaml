@@ -13,7 +13,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: CORS_ORIGINS
-        value: https://apartamenty-tajlandia.vercel.app
+        value: https://apartamenty-tajlandia.vercel.app,https://thaipartments.com,https://www.thaipartments.com
       - key: ADMIN_URL
         value: https://apartamenty-tajlandia.vercel.app/pl/admin/zapytania
       - key: MONGODB_DB
@@ -40,4 +40,16 @@ services:
       - key: CALLMEBOT_PHONE
         sync: false
       - key: CALLMEBOT_APIKEY
+        sync: false
+      - key: ZOHO_MAIL_FROM
+        value: info@thaipartments.com
+      - key: ZOHO_MAIL_ACCOUNTS_URL
+        value: https://accounts.zoho.eu
+      - key: ZOHO_MAIL_API_URL
+        value: https://mail.zoho.eu
+      - key: ZOHO_MAIL_CLIENT_ID
+        sync: false
+      - key: ZOHO_MAIL_CLIENT_SECRET
+        sync: false
+      - key: ZOHO_MAIL_REFRESH_TOKEN
         sync: false

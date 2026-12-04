@@ -1,4 +1,7 @@
 import { createAdminAuth } from './auth/admin-auth.js';
+import { createMailbox } from './mail/mailbox.js';
+import { createMailRepository } from './mail/repository.js';
+import { createZohoMail } from './mail/zoho-mail.js';
 import { createNotifier } from './notifications/notifier.js';
 import { createApartmentRepository, createCityRepository } from './repositories/apartments.js';
 import { createArticleRepository } from './repositories/articles.js';
@@ -14,5 +17,9 @@ export function createServices(db, config, { logger = console } = {}) {
     cities: createCityRepository(db),
     inquiryStore: createMongoInquiryStore(db),
     notifier: createNotifier(config.notifications, { logger }),
+    mail: createMailbox({
+      zoho: createZohoMail(config.mail),
+      repository: createMailRepository(db),
+    }),
   };
 }

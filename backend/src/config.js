@@ -34,5 +34,13 @@ export function loadConfig(env = process.env) {
       },
       adminUrl: env.ADMIN_URL ?? '',
     },
+    mail: {
+      clientId: env.ZOHO_MAIL_CLIENT_ID ?? '',
+      clientSecret: env.ZOHO_MAIL_CLIENT_SECRET ?? '',
+      refreshToken: env.ZOHO_MAIL_REFRESH_TOKEN ?? '',
+      fromAddress: env.ZOHO_MAIL_FROM || 'info@thaipartments.com',
+      accountsUrl: env.ZOHO_MAIL_ACCOUNTS_URL || 'https://accounts.zoho.eu',
+      apiUrl: env.ZOHO_MAIL_API_URL || 'https://mail.zoho.eu',
+    },
   };
 }
