@@ -26,6 +26,7 @@ export async function ensureIndexes(db) {
       { key: { published: 1, projectedYieldPct: -1 }, name: 'pub_yield' },
       { key: { published: 1, city: 1, featured: -1, createdAt: -1 }, name: 'pub_city_recommended' },
       { key: { published: 1, city: 1, price: 1 }, name: 'pub_city_price' },
+      { key: { published: 1, district: 1, featured: -1, createdAt: -1 }, name: 'pub_district_recommended' },
       { key: { published: 1, propertyType: 1, price: 1 }, name: 'pub_type_price' },
       { key: { published: 1, project: 1, price: 1 }, name: 'pub_project_price' },
       { key: { updatedAt: -1 }, name: 'updated' },

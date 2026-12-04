@@ -11,9 +11,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { catchError, finalize, of } from 'rxjs';
+import { finalize } from 'rxjs';
 import { whatsappLink } from '../../../core/config/site.config';
-import { ApartmentRepository } from '../../../core/data/apartment-repository';
 import { BEDROOM_LABELS, INTEREST_LABELS } from '../../../core/i18n/listing-labels';
 import { Apartment } from '../../../core/models/apartment.model';
 import {
@@ -39,7 +38,6 @@ import { todayIso } from '../../../core/utils/date.utils';
 })
 export class InquiryFormComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
-  private readonly apartments = inject(ApartmentRepository);
   private readonly inquiries = inject(InquiryService);
   private readonly locale = inject(LocaleService);
   private readonly sanitizer = inject(DomSanitizer);
@@ -56,7 +54,7 @@ export class InquiryFormComponent implements OnInit {
   protected readonly today = todayIso();
   protected readonly sending = signal(false);
   protected readonly submitted = signal(false);
-  protected readonly priceLimits = signal<number[]>([]);
+  protected readonly priceLimits = PRICE_LIMITS;
   protected readonly captchaId = signal('');
   protected readonly captchaImage = signal<SafeUrl | null>(null);
 
@@ -83,13 +81,6 @@ export class InquiryFormComponent implements OnInit {
     if (!this.apartment()) {
       this.form.controls.message.addValidators([Validators.required, Validators.minLength(10)]);
       this.form.controls.message.updateValueAndValidity();
-      this.apartments
-        .search({ sort: 'price-asc' }, 1, 48)
-        .pipe(
-          catchError(() => of({ items: [], total: 0, page: 1, limit: 48 })),
-          takeUntilDestroyed(this.destroyRef),
-        )
-        .subscribe((page) => this.priceLimits.set(priceBands(page.items.map((item) => item.price))));
     }
     this.loadCaptcha();
     this.destroyRef.onDestroy(() => this.revokeCaptcha());
@@ -172,13 +163,10 @@ export class InquiryFormComponent implements OnInit {
   }
 }
 
-const PRICE_STEP_USD = 10_000;
-
-/** One ceiling per listing price, rounded to the nearest 10 000 USD. */
-function priceBands(prices: number[]): number[] {
-  const bands = new Set(prices.map((price) => Math.round(price / PRICE_STEP_USD) * PRICE_STEP_USD));
-  return [...bands].filter((band) => band > 0).sort((left, right) => left - right);
-}
+/** 150–300 thousand by 50 thousand, then 400–900 thousand by 100 thousand. */
+const PRICE_LIMITS = [150, 200, 250, 300, 400, 500, 600, 700, 800, 900].map(
+  (thousand) => thousand * 1_000,
+);
 
 function notInPast(control: AbstractControl<string>): ValidationErrors | null {
   return control.value && control.value < todayIso() ? { dateInPast: true } : null;

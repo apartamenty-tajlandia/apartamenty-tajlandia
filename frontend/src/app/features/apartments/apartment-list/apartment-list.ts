@@ -3,19 +3,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, map, switchMap } from 'rxjs';
 import { ApartmentRepository } from '../../../core/data/apartment-repository';
-import {
-  OWNERSHIP_LABELS,
-  PROPERTY_TYPE_LABELS,
-  SORT_LABELS,
-  STATUS_LABELS,
-} from '../../../core/i18n/listing-labels';
+import { SORT_LABELS, STATUS_LABELS } from '../../../core/i18n/listing-labels';
 import {
   APARTMENT_SORTS,
   ApartmentFilter,
+  LISTING_AREAS,
   LISTING_STATUSES,
-  OWNERSHIP_TYPES,
+  ListingArea,
   PRICE_STEPS,
-  PROPERTY_TYPES,
 } from '../../../core/models/apartment.model';
 import {
   fromListQueryParams,
@@ -34,14 +29,11 @@ export class ApartmentListComponent {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  protected readonly propertyTypes = PROPERTY_TYPES;
-  protected readonly ownershipTypes = OWNERSHIP_TYPES;
+  protected readonly areas = LISTING_AREAS;
   protected readonly statuses = LISTING_STATUSES;
   protected readonly sorts = APARTMENT_SORTS;
   protected readonly priceSteps = PRICE_STEPS;
   protected readonly bedroomOptions = [1, 2, 3, 4];
-  protected readonly typeLabels = PROPERTY_TYPE_LABELS;
-  protected readonly ownershipLabels = OWNERSHIP_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly sortLabels = SORT_LABELS;
 
@@ -52,7 +44,6 @@ export class ApartmentListComponent {
   protected readonly filter = toSignal(this.filter$, {
     initialValue: { sort: 'recommended' } as ApartmentFilter,
   });
-  protected readonly cities = toSignal(this.repository.getCitySummaries(), { initialValue: [] });
 
   private readonly loadMore$ = new Subject<void>();
   protected readonly loadingMore = signal(false);
@@ -79,15 +70,13 @@ export class ApartmentListComponent {
   });
 
   /** Toggles a chip filter: clicking the active value clears it. */
-  protected toggle<K extends 'city' | 'type' | 'status' | 'bedrooms'>(
-    key: K,
-    value: ApartmentFilter[K],
-  ): void {
+  protected toggle<K extends 'status' | 'bedrooms'>(key: K, value: ApartmentFilter[K]): void {
     this.update({ [key]: this.filter()[key] === value ? undefined : value });
   }
 
-  protected setOwnership(value: string): void {
-    this.update({ ownership: OWNERSHIP_TYPES.find((type) => type === value) });
+  /** A place chip replaces the previous one and drops a city left in the address. */
+  protected toggleArea(area: ListingArea): void {
+    this.update({ district: this.filter().district === area ? undefined : area, city: undefined });
   }
 
   protected setPrice(key: 'minPrice' | 'maxPrice', value: string): void {

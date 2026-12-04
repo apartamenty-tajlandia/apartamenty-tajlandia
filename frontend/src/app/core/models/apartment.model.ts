@@ -122,8 +122,14 @@ export const APARTMENT_SORTS = ['recommended', 'price-asc', 'price-desc', 'newes
 
 export type ApartmentSort = (typeof APARTMENT_SORTS)[number];
 
+/** Places that currently have apartments. Names stay the same in every language. */
+export const LISTING_AREAS = ['Karon', 'Kamala', 'Bang Tao'] as const;
+
+export type ListingArea = (typeof LISTING_AREAS)[number];
+
 export interface ApartmentFilter {
   city?: CityId;
+  district?: ListingArea;
   type?: PropertyType;
   ownership?: OwnershipType;
   status?: ListingStatus;

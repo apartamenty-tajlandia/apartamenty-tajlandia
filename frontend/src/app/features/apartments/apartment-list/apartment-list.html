@@ -25,60 +25,28 @@
 
     <fieldset class="mt-5">
       <legend class="text-sm font-semibold" i18n="@@list.city">Miasto</legend>
-      <div class="mt-2 flex flex-wrap gap-2">
-        @for (city of cities(); track city.id) {
+      <div class="mt-2 grid grid-cols-3 gap-2">
+        @for (area of areas; track area) {
           <button
             type="button"
-            class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.city === city.id ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
-            [attr.aria-pressed]="f.city === city.id"
-            (click)="toggle('city', city.id)"
+            class="w-full rounded-full px-2 py-1.5 text-center text-sm transition"
+            [class]="f.district === area ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
+            [attr.aria-pressed]="f.district === area"
+            (click)="toggleArea(area)"
           >
-            {{ city.name }}
+            {{ area }}
           </button>
         }
       </div>
     </fieldset>
-
-    <fieldset class="mt-6">
-      <legend class="text-sm font-semibold" i18n="@@list.type">Typ nieruchomości</legend>
-      <div class="mt-2 flex flex-wrap gap-2">
-        @for (type of propertyTypes; track type) {
-          <button
-            type="button"
-            class="rounded-full px-3 py-1.5 text-sm transition"
-            [class]="f.type === type ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
-            [attr.aria-pressed]="f.type === type"
-            (click)="toggle('type', type)"
-          >
-            {{ typeLabels[type] }}
-          </button>
-        }
-      </div>
-    </fieldset>
-
-    <label class="mt-6 block">
-      <span class="text-sm font-semibold" i18n="@@list.ownership">Forma własności</span>
-      <select
-        #ownership
-        class="field mt-2"
-        [value]="f.ownership ?? ''"
-        (change)="setOwnership(ownership.value)"
-      >
-        <option value="" [selected]="!f.ownership" i18n="@@list.any">Dowolna</option>
-        @for (type of ownershipTypes; track type) {
-          <option [value]="type" [selected]="f.ownership === type">{{ ownershipLabels[type] }}</option>
-        }
-      </select>
-    </label>
 
     <fieldset class="mt-6">
       <legend class="text-sm font-semibold" i18n="@@list.status">Stan budowy</legend>
-      <div class="mt-2 flex flex-wrap gap-2">
+      <div class="mt-2 grid gap-2">
         @for (status of statuses; track status) {
           <button
             type="button"
-            class="rounded-full px-3 py-1.5 text-sm transition"
+            class="w-full rounded-full px-3 py-1.5 text-center text-sm transition"
             [class]="f.status === status ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.status === status"
             (click)="toggle('status', status)"
@@ -121,11 +89,11 @@
 
     <fieldset class="mt-6">
       <legend class="text-sm font-semibold" i18n="@@list.bedrooms">Sypialnie</legend>
-      <div class="mt-2 flex flex-wrap gap-2">
+      <div class="mt-2 grid grid-cols-4 gap-2">
         @for (count of bedroomOptions; track count) {
           <button
             type="button"
-            class="rounded-full px-3 py-1.5 text-sm transition"
+            class="w-full rounded-full px-2 py-1.5 text-center text-sm transition"
             [class]="f.bedrooms === count ? 'bg-bronze-500 text-white' : 'bg-sand-100 hover:bg-sand-200'"
             [attr.aria-pressed]="f.bedrooms === count"
             (click)="toggle('bedrooms', count)"

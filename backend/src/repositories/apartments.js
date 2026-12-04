@@ -67,10 +67,11 @@ export function createApartmentRepository(db) {
   }
 
   return {
-    async search({ city, type, ownership, status, minPrice, maxPrice, bedrooms, project, sort, page, limit }) {
+    async search({ city, district, type, ownership, status, minPrice, maxPrice, bedrooms, project, sort, page, limit }) {
       const query = { published: true };
       if (project) query.project = project;
       if (city) query.city = city;
+      if (district) query.district = district;
       if (type) query.propertyType = type;
       if (ownership) query.ownership = ownership;
       if (status) query.status = status;

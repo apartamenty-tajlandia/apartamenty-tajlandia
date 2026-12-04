@@ -81,6 +81,7 @@ export const apartmentUpdateSchema = apartmentInputSchema.and(
 export const searchQuerySchema = z
   .object({
     city: cityId.optional(),
+    district: z.string().trim().min(1).max(120).optional(),
     type: z.enum(PROPERTY_TYPES).optional(),
     ownership: z.enum(OWNERSHIP_TYPES).optional(),
     status: z.enum(LISTING_STATUSES).optional(),

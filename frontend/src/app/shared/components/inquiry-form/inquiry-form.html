@@ -105,7 +105,7 @@
           <span class="field-label" i18n="@@inquiry.priceLimit">Limit ceny</span>
           <select formControlName="priceLimit" class="field">
             <option value="" i18n="@@inquiry.priceAny">Dowolny</option>
-            @for (limit of priceLimits(); track limit) {
+            @for (limit of priceLimits; track limit) {
               <option [value]="limit" i18n="@@inquiry.priceUpTo">Do {{ limit | price }}</option>
             }
           </select>

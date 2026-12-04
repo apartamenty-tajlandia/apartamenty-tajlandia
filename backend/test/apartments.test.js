@@ -18,6 +18,9 @@ describe('public catalogue API', () => {
   };
 
   it('filters by city, type, ownership, status, bedrooms and price', async () => {
+    const kamala = await getJson('/api/apartments?district=Kamala');
+    assert.deepEqual(kamala.items.map((item) => item.slug), ['kamala-palms-pool-villa']);
+
     const villas = await getJson('/api/apartments?city=phuket&type=villa');
     assert.deepEqual(villas.items.map((item) => item.slug), ['kamala-palms-pool-villa']);
     assert.equal(villas.items[0].images.length, 1);

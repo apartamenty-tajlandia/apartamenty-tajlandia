@@ -18,6 +18,7 @@ export const LIST_PAGE_SIZE = 12;
 
 const FILTER_KEYS = [
   'city',
+  'district',
   'type',
   'ownership',
   'status',

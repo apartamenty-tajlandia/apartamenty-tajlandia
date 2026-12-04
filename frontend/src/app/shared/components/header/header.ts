@@ -45,7 +45,7 @@ export class HeaderComponent {
       clearInterval(forecast);
     });
     effect(() => {
-      if (!this.overlay()) this.languageOpen.set(false);
+      if (!this.showLanguage()) this.languageOpen.set(false);
     });
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
       this.recordSiteVisit();
@@ -65,6 +65,15 @@ export class HeaderComponent {
       map((event) => isHomeUrl(event.urlAfterRedirects)),
     ),
     { initialValue: isHomeUrl(this.router.url) },
+  );
+
+  /** The language menu is on the home page and on the contact page. */
+  protected readonly showLanguage = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => showsLanguageMenu(event.urlAfterRedirects)),
+    ),
+    { initialValue: showsLanguageMenu(this.router.url) },
   );
 
   /** Light text only while the bar sits on the dark hero. */
@@ -195,6 +204,11 @@ function weatherKind(code: number | undefined): WeatherKind {
 function isHomeUrl(url: string): boolean {
   const path = url.split(/[?#]/)[0];
   return path === '/' || path === '';
+}
+
+function showsLanguageMenu(url: string): boolean {
+  const path = url.split(/[?#]/)[0];
+  return path === '/' || path === '' || path === '/kontakt';
 }
 
 function showsBookButton(url: string): boolean {

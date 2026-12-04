@@ -3,6 +3,7 @@ import {
   APARTMENT_SORTS,
   ApartmentFilter,
   CityId,
+  LISTING_AREAS,
   LISTING_STATUSES,
   OWNERSHIP_TYPES,
   PROPERTY_TYPES,
@@ -22,7 +23,7 @@ const PARAM = {
 
 export function toListQueryParams(filter: ApartmentFilter): Params {
   return {
-    [PARAM.city]: filter.city ?? null,
+    [PARAM.city]: filter.district ?? filter.city ?? null,
     [PARAM.type]: filter.type ?? null,
     [PARAM.ownership]: filter.ownership ?? null,
     [PARAM.status]: filter.status ?? null,
@@ -40,8 +41,10 @@ export function fromListQueryParams(
   const minPrice = positiveInt(params[PARAM.minPrice]);
   const maxPrice = positiveInt(params[PARAM.maxPrice]);
   const bedrooms = positiveInt(params[PARAM.bedrooms]);
+  const place = params[PARAM.city];
   return {
-    city: isCityId(params[PARAM.city]) ? params[PARAM.city] : undefined,
+    city: isCityId(place) ? place : undefined,
+    district: oneOf(LISTING_AREAS, place),
     type: oneOf(PROPERTY_TYPES, params[PARAM.type]),
     ownership: oneOf(OWNERSHIP_TYPES, params[PARAM.ownership]),
     status: oneOf(LISTING_STATUSES, params[PARAM.status]),
