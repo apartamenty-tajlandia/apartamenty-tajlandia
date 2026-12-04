@@ -60,9 +60,27 @@ export function htmlToText(value) {
     .trim();
 }
 
+/** Zoho returns a display name as `&lt;info@…&gt;`. The panel shows the address itself. */
+export function cleanMailAddress(value) {
+  return String(value ?? '')
+    .split(',')
+    .map(cleanOneAddress)
+    .filter(Boolean)
+    .join(', ');
+}
+
 export function snippetFrom(text) {
   const flat = text.replace(/\s+/g, ' ').trim();
   return flat.length > 180 ? `${flat.slice(0, 177)}…` : flat;
+}
+
+function cleanOneAddress(value) {
+  const text = decodeEntities(value).replace(/\s+/g, ' ').trim();
+  const named = /^(.*?)\s*<([^<>]+)>\s*$/.exec(text);
+  if (!named) return text;
+  const name = named[1].replace(/^"|"$/g, '').trim();
+  const email = named[2].trim();
+  return name ? `${name} · ${email}` : email;
 }
 
 function decodeEntities(value) {

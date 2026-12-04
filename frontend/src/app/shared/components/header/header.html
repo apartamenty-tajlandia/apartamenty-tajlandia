@@ -60,6 +60,15 @@
         i18n="@@nav.contact"
         >Kontakt</a
       >
+      @if (loggedIn()) {
+        <a
+          routerLink="/admin/poczta"
+          routerLinkActive="!border-current"
+          class="whitespace-nowrap border-b-2 border-transparent py-1"
+          i18n="@@nav.mail"
+          >Poczta</a
+        >
+      }
     </nav>
 
     <div class="relative z-10 ml-auto flex items-center gap-2">
@@ -249,6 +258,15 @@
         i18n="@@nav.contact"
         >Kontakt</a
       >
+      @if (loggedIn()) {
+        <a
+          routerLink="/admin/poczta"
+          class="rounded-lg px-2 py-2 hover:bg-sand-100"
+          (click)="closeMenu()"
+          i18n="@@nav.mail"
+          >Poczta</a
+        >
+      }
     </nav>
   }
 </header>

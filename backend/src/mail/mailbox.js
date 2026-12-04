@@ -1,4 +1,5 @@
 import { htmlToText, sanitizeMailHtml, snippetFrom } from './html.js';
+import { composeMailHtml, mailWithFooter } from './layout.js';
 import { MailError } from './zoho-mail.js';
 
 const PAGE_SIZE = 50;
@@ -42,6 +43,29 @@ export function createMailbox({ zoho, repository }) {
     listFolders: () => repository.listFolders(),
     list: (query) => repository.list(query),
 
+    async place(id, action) {
+      const stored = await repository.getStored(id);
+      if (!stored) return null;
+      if (stored.direction !== 'in') throw new MailError('mail_not_incoming');
+      if (action === 'trash' && stored.folderType === 'Trash') return repository.get(id);
+      if (action === 'archive' && stored.folderType === 'Archive') return repository.get(id);
+      assertEnabled(zoho);
+      if (!stored.zohoMessageId || !stored.zohoFolderId) throw new MailError('mail_not_synced');
+
+      if (action === 'trash') {
+        await zoho.trash(stored.zohoFolderId, stored.zohoMessageId);
+        await repository.placeMessage(id, await destinationFolder(zoho, repository, 'Trash'));
+      } else if (action === 'archive') {
+        await zoho.archive(stored.zohoMessageId);
+        await repository.placeMessage(id, await destinationFolder(zoho, repository, 'Archive'));
+      } else {
+        const important = action === 'important';
+        await zoho.flag(stored.zohoMessageId, important ? 'important' : 'flag_not_set');
+        await repository.placeMessage(id, { important });
+      }
+      return repository.get(id);
+    },
+
     async get(id) {
       const message = await repository.get(id);
       if (!message || message.bodyStored || !zoho.enabled) return message;
@@ -58,6 +82,8 @@ export function createMailbox({ zoho, repository }) {
       return repository.get(id);
     },
 
+    layout: () => repository.layout(),
+    saveLayout: (input) => repository.saveLayout(input),
     listTemplates: () => repository.listTemplates(),
 
     async saveTemplate(input) {
@@ -72,15 +98,23 @@ export function createMailbox({ zoho, repository }) {
 
     async send({ to, cc, subject, text, templateIds = [] }) {
       assertEnabled(zoho);
+      const layout = await repository.layout();
       const attachments = await attachmentsFor(zoho, repository, templateIds);
-      const sent = await zoho.send({ to, cc, subject, text, attachments });
+      const sent = await zoho.send({
+        to,
+        cc,
+        subject,
+        text,
+        html: composeMailHtml(text, layout),
+        attachments,
+      });
       await repository.insertCopy(
         outgoingCopy({
           from: zoho.fromAddress,
           to,
           cc,
           subject,
-          text,
+          text: mailWithFooter(text, layout),
           zohoMessageId: sent.zohoMessageId,
           attachmentNames: attachments.map((file) => file.attachmentName),
         }),
@@ -95,12 +129,14 @@ export function createMailbox({ zoho, repository }) {
       if (!stored.zohoMessageId) throw new MailError('mail_not_synced');
       const to = replyAddress(stored);
       const subject = replySubject(stored.subject);
+      const layout = await repository.layout();
       const attachments = await attachmentsFor(zoho, repository, templateIds);
       const sent = await zoho.reply({
         zohoMessageId: stored.zohoMessageId,
         to,
         subject,
         text,
+        html: composeMailHtml(text, layout),
         attachments,
       });
       await repository.insertCopy(
@@ -109,7 +145,7 @@ export function createMailbox({ zoho, repository }) {
           to,
           cc: '',
           subject,
-          text,
+          text: mailWithFooter(text, layout),
           zohoMessageId: sent.zohoMessageId,
           attachmentNames: attachments.map((file) => file.attachmentName),
         }),
@@ -196,6 +232,22 @@ export function replyAddress(message) {
 export function replySubject(subject) {
   const value = subject?.trim() || '';
   return /^re:/i.test(value) ? value : `Re: ${value}`.trim();
+}
+
+async function destinationFolder(zoho, repository, folderType) {
+  try {
+    const remote = await zoho.folders(await zoho.mailboxId());
+    await repository.saveFolders(remote);
+    const folder = remote.find((item) => item.folderType === folderType);
+    return {
+      folderType,
+      folderName: folder?.folderName || folderType,
+      ...(folder?.folderId && { zohoFolderId: folder.folderId }),
+    };
+  } catch (err) {
+    if (!(err instanceof MailError)) throw err;
+    return { folderType, folderName: folderType };
+  }
 }
 
 function assertEnabled(zoho) {

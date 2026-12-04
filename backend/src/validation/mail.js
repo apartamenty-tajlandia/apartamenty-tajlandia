@@ -31,6 +31,20 @@ export const mailSendSchema = z.object({
 
 export const mailReplySchema = z.object({ text, templateIds });
 
+export const mailPlaceSchema = z.object({
+  action: z.enum(['trash', 'archive', 'important', 'unimportant']),
+});
+
+export const mailLayoutSchema = z.object({
+  brand: z.string().trim().min(1).max(80),
+  logoUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((value) => value === '' || /^https:\/\/\S+$/i.test(value), { message: 'logo_url' }),
+  footer: z.string().trim().min(1).max(2000),
+});
+
 export const templateUploadQuerySchema = z.object({
   name: z.string().trim().min(1).max(80),
   fileName: z.string().trim().min(1).max(120),

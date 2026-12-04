@@ -15,6 +15,8 @@ import {
   InquiryStatus,
   MailFolder,
   MailMessage,
+  MailPlaceAction,
+  MailLayout,
   MailMessageRow,
   MailTemplate,
 } from './admin.model';
@@ -26,6 +28,29 @@ const MAIL_SEND_DIALOG = withRequestDialog({
   successTitle: $localize`:@@admin.mailSent:Wysłano`,
   errorTitle: $localize`:@@admin.mailSendFailed:Nie udało się wysłać`,
 });
+
+const PLACE_DIALOG: Record<MailPlaceAction, ReturnType<typeof withRequestDialog>> = {
+  trash: withRequestDialog({
+    loadingTitle: $localize`:@@admin.mailTrashing:Przenosimy do kosza…`,
+    successTitle: $localize`:@@admin.mailTrashed:W koszu`,
+    errorTitle: $localize`:@@admin.mailTrashFailed:Nie udało się przenieść do kosza`,
+  }),
+  archive: withRequestDialog({
+    loadingTitle: $localize`:@@admin.mailArchiving:Archiwizujemy…`,
+    successTitle: $localize`:@@admin.mailArchived:W archiwum`,
+    errorTitle: $localize`:@@admin.mailArchiveFailed:Nie udało się zarchiwizować`,
+  }),
+  important: withRequestDialog({
+    loadingTitle: $localize`:@@admin.mailMarking:Oznaczamy wiadomość…`,
+    successTitle: $localize`:@@admin.mailMarked:Oznaczono jako ważne`,
+    errorTitle: $localize`:@@admin.mailMarkFailed:Nie udało się oznaczyć`,
+  }),
+  unimportant: withRequestDialog({
+    loadingTitle: $localize`:@@admin.mailMarking:Oznaczamy wiadomość…`,
+    successTitle: $localize`:@@admin.mailUnmarked:Usunięto oznaczenie`,
+    errorTitle: $localize`:@@admin.mailMarkFailed:Nie udało się oznaczyć`,
+  }),
+};
 
 const SAVE_DIALOG = withRequestDialog({
   loadingTitle: $localize`:@@admin.saving:Zapisujemy zmiany…`,
@@ -150,11 +175,41 @@ export class AdminApiService {
     return this.http.post(`${this.baseUrl}/mail/messages`, message, MAIL_SEND_DIALOG);
   }
 
+  placeMail(id: string, action: MailPlaceAction): Observable<MailMessage> {
+    return this.http.patch<MailMessage>(
+      `${this.baseUrl}/mail/messages/${encodeURIComponent(id)}`,
+      { action },
+      PLACE_DIALOG[action],
+    );
+  }
+
   replyMail(id: string, text: string, templateIds: string[]): Observable<unknown> {
     return this.http.post(
       `${this.baseUrl}/mail/messages/${encodeURIComponent(id)}/reply`,
       { text, templateIds },
       MAIL_SEND_DIALOG,
+    );
+  }
+
+  mailLayout(): Observable<MailLayout> {
+    return this.http.get<MailLayout>(
+      `${this.baseUrl}/mail/layout`,
+      withRequestDialog({
+        loadingTitle: $localize`:@@admin.mailLayoutLoading:Wczytujemy stopkę…`,
+        errorTitle: $localize`:@@admin.mailLayoutFailed:Nie udało się wczytać stopki`,
+      }),
+    );
+  }
+
+  saveMailLayout(layout: MailLayout): Observable<MailLayout> {
+    return this.http.put<MailLayout>(
+      `${this.baseUrl}/mail/layout`,
+      layout,
+      withRequestDialog({
+        loadingTitle: $localize`:@@admin.mailLayoutSaving:Zapisujemy stopkę…`,
+        successTitle: $localize`:@@admin.mailLayoutSaved:Stopka zapisana`,
+        errorTitle: $localize`:@@admin.mailLayoutSaveFailed:Nie udało się zapisać stopki`,
+      }),
     );
   }
 

@@ -1,3 +1,5 @@
+import { cleanMailAddress } from './html.js';
+
 const TOKEN_SKEW_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 20_000;
 const UPLOAD_TIMEOUT_MS = 60_000;
@@ -38,16 +40,16 @@ export function createZohoMail(config, { fetchImpl = fetch, now = () => Date.now
     return accessToken;
   }
 
-  async function api(path, { method = 'GET', json } = {}) {
+  async function api(path, { method = 'GET', json, body } = {}) {
     const payload = await request(
       `${config.apiUrl}/api${path}`,
       {
         method,
         headers: {
           Authorization: `Zoho-oauthtoken ${await token()}`,
-          ...(json && { 'Content-Type': 'application/json' }),
+          ...((json || body) && { 'Content-Type': 'application/json' }),
         },
-        body: json ? JSON.stringify(json) : undefined,
+        body: body ?? (json ? JSON.stringify(json) : undefined),
       },
       fetchImpl,
     );
@@ -117,21 +119,47 @@ export function createZohoMail(config, { fetchImpl = fetch, now = () => Date.now
       };
     },
 
-    async send({ to, cc, subject, text, attachments = [] }) {
+    async send({ to, cc, subject, text, html, attachments = [] }) {
       const id = await this.mailboxId();
       const data = await api(`/accounts/${id}/messages`, {
         method: 'POST',
-        json: messageBody({ from: config.fromAddress, to, cc, subject, text, attachments }),
+        json: messageBody({ from: displayFrom(config), to, cc, subject, text, html, attachments }),
       });
       return { zohoMessageId: data?.messageId ? String(data.messageId) : '' };
     },
 
-    async reply({ zohoMessageId, to, subject, text, attachments = [] }) {
+    async archive(messageId) {
+      const id = await this.mailboxId();
+      await api(`/accounts/${id}/updatemessage`, {
+        method: 'PUT',
+        body: messageCommand('archiveMails', messageId),
+      });
+    },
+
+    async flag(messageId, flagid) {
+      if (flagid !== 'important' && flagid !== 'flag_not_set') throw new MailError('mail_unavailable');
+      const id = await this.mailboxId();
+      await api(`/accounts/${id}/updatemessage`, {
+        method: 'PUT',
+        body: messageCommand('setFlag', messageId, `,"flagid":${JSON.stringify(flagid)}`),
+      });
+    },
+
+    /** Moves the message to Trash. expunge stays false, so Zoho does not delete it. */
+    async trash(folderId, messageId) {
+      const id = await this.mailboxId();
+      await api(
+        `/accounts/${id}/folders/${digits(folderId)}/messages/${digits(messageId)}?expunge=false`,
+        { method: 'DELETE' },
+      );
+    },
+
+    async reply({ zohoMessageId, to, subject, text, html, attachments = [] }) {
       const id = await this.mailboxId();
       const data = await api(`/accounts/${id}/messages/${zohoMessageId}`, {
         method: 'POST',
         json: {
-          ...messageBody({ from: config.fromAddress, to, cc: '', subject, text, attachments }),
+          ...messageBody({ from: displayFrom(config), to, cc: '', subject, text, html, attachments }),
           action: 'reply',
         },
       });
@@ -140,14 +168,20 @@ export function createZohoMail(config, { fetchImpl = fetch, now = () => Date.now
   };
 }
 
-function messageBody({ from, to, cc, subject, text, attachments }) {
+/** Zoho shows the mailbox name unless the address carries a display name. */
+function displayFrom(config) {
+  const name = String(config.fromName ?? '').replace(/[<>"]/g, '').trim();
+  return name ? `${name}<${config.fromAddress}>` : config.fromAddress;
+}
+
+function messageBody({ from, to, cc, subject, text, html, attachments }) {
   return {
     fromAddress: from,
     toAddress: to,
     ...(cc && { ccAddress: cc }),
     subject,
-    content: text,
-    mailFormat: 'plaintext',
+    content: html || text,
+    mailFormat: html ? 'html' : 'plaintext',
     ...(attachments.length && { attachments }),
   };
 }
@@ -191,15 +225,26 @@ function normalizeHeader(message) {
   return {
     zohoMessageId: String(message.messageId),
     zohoFolderId: message.folderId ? String(message.folderId) : '',
-    from: String(message.fromAddress || message.sender || ''),
-    to: String(message.toAddress || ''),
-    cc: String(message.ccAddress || ''),
+    from: cleanMailAddress(message.fromAddress || message.sender || ''),
+    to: cleanMailAddress(message.toAddress || ''),
+    cc: cleanMailAddress(message.ccAddress || ''),
     subject: String(message.subject || ''),
     snippet: String(message.summary || message.snippet || '').slice(0, 180),
     unread: message.status === 0 || message.status === '0',
     hasAttachment: Boolean(message.hasAttachment),
     occurredAt: toDate(message.receivedTime || message.sentDateInGMT || message.sentTime),
   };
+}
+
+/** Zoho ids are 64-bit. A JSON number would round them, so the id stays digits. */
+function messageCommand(mode, messageId, extra = '') {
+  return `{"mode":${JSON.stringify(mode)},"messageId":[${digits(messageId)}]${extra}}`;
+}
+
+function digits(value) {
+  const text = String(value ?? '');
+  if (!/^[0-9]+$/.test(text)) throw new MailError('mail_not_synced');
+  return text;
 }
 
 function toDate(value) {

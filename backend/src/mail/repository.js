@@ -1,4 +1,6 @@
 import { ObjectId } from 'mongodb';
+import { cleanMailAddress } from './html.js';
+import { DEFAULT_MAIL_LAYOUT, MAIL_LAYOUT_ID } from './layout.js';
 import { QUERY_TIMEOUT_MS } from '../repositories/common.js';
 
 const TEMPLATE_LIMIT = 20;
@@ -13,6 +15,7 @@ const LIST_PROJECTION = {
   subject: 1,
   snippet: 1,
   unread: 1,
+  important: 1,
   hasAttachment: 1,
   occurredAt: 1,
   bodyStored: 1,
@@ -25,6 +28,7 @@ export function createMailRepository(db) {
   const messages = db.collection('mail_messages');
   const folders = db.collection('mail_folders');
   const templates = db.collection('mail_templates');
+  const layouts = db.collection('mail_layout');
 
   return {
     async saveFolders(incoming) {
@@ -155,6 +159,23 @@ export function createMailRepository(db) {
       return doc ? toMessage(doc) : null;
     },
 
+    async placeMessage(id, change) {
+      if (!ObjectId.isValid(id)) return false;
+      const $set = { updatedAt: new Date() };
+      if (change.folderType) {
+        $set.folderType = change.folderType;
+        $set.folderName = change.folderName || change.folderType;
+        $set.direction =
+          change.folderType === 'Sent' || change.folderType === 'Drafts' || change.folderType === 'Outbox'
+            ? 'out'
+            : 'in';
+        if (change.zohoFolderId) $set.zohoFolderId = change.zohoFolderId;
+      }
+      if (typeof change.important === 'boolean') $set.important = change.important;
+      const result = await messages.updateOne({ _id: new ObjectId(id) }, { $set });
+      return result.matchedCount === 1;
+    },
+
     async getStored(id) {
       if (!ObjectId.isValid(id)) return null;
       return messages.findOne({ _id: new ObjectId(id) }, { maxTimeMS: QUERY_TIMEOUT_MS });
@@ -204,6 +225,29 @@ export function createMailRepository(db) {
       const result = await templates.deleteOne({ _id: new ObjectId(id) });
       return result.deletedCount === 1;
     },
+
+    async layout() {
+      const found = await layouts.findOne(
+        { _id: MAIL_LAYOUT_ID },
+        { projection: { _id: 0 }, maxTimeMS: QUERY_TIMEOUT_MS },
+      );
+      if (found) return toLayout(found);
+      await layouts.updateOne(
+        { _id: MAIL_LAYOUT_ID },
+        { $setOnInsert: { ...DEFAULT_MAIL_LAYOUT, updatedAt: new Date() } },
+        { upsert: true },
+      );
+      return { ...DEFAULT_MAIL_LAYOUT };
+    },
+
+    async saveLayout(input) {
+      await layouts.updateOne(
+        { _id: MAIL_LAYOUT_ID },
+        { $set: { ...input, updatedAt: new Date() } },
+        { upsert: true },
+      );
+      return this.layout();
+    },
   };
 }
 
@@ -227,7 +271,17 @@ function headerFields(header, folder, now) {
 }
 
 function toMessage({ _id, ...message }) {
-  return { id: _id.toHexString(), ...message };
+  return {
+    id: _id.toHexString(),
+    ...message,
+    from: cleanMailAddress(message.from),
+    to: cleanMailAddress(message.to),
+    ...(message.cc != null && { cc: cleanMailAddress(message.cc) }),
+  };
+}
+
+function toLayout({ brand, logoUrl, footer }) {
+  return { brand, logoUrl, footer };
 }
 
 function toTemplate({ _id, name, fileName, contentType, size }) {

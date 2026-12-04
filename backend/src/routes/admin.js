@@ -17,6 +17,8 @@ import {
 } from '../validation/inquiry.js';
 import {
   mailListQuerySchema,
+  mailLayoutSchema,
+  mailPlaceSchema,
   mailReplySchema,
   mailSendSchema,
   safeFileName,
@@ -186,6 +188,18 @@ export function createAdminRouter({ auth, apartments, articles, cities, inquirie
     });
   });
 
+  router.patch('/mail/messages/:id', writeLimiter, async (req, res) => {
+    const id = objectId.safeParse(req.params.id);
+    if (!id.success) return notFound(res);
+    const parsed = mailPlaceSchema.safeParse(req.body);
+    if (!parsed.success) return validationError(res, parsed.error);
+    await respondMail(res, async () => {
+      const updated = await mail.place(id.data, parsed.data.action);
+      if (!updated) return notFound(res);
+      res.json(updated);
+    });
+  });
+
   router.post('/mail/messages/:id/reply', mailLimiter, async (req, res) => {
     const id = objectId.safeParse(req.params.id);
     if (!id.success) return notFound(res);
@@ -196,6 +210,16 @@ export function createAdminRouter({ auth, apartments, articles, cities, inquirie
       if (!result) return notFound(res);
       res.status(201).json(result);
     });
+  });
+
+  router.get('/mail/layout', async (_req, res) => {
+    res.json(await mail.layout());
+  });
+
+  router.put('/mail/layout', writeLimiter, async (req, res) => {
+    const parsed = mailLayoutSchema.safeParse(req.body);
+    if (!parsed.success) return validationError(res, parsed.error);
+    res.json(await mail.saveLayout(parsed.data));
   });
 
   router.get('/mail/templates', async (_req, res) => {
@@ -262,7 +286,10 @@ async function respondMail(res, action) {
     const status =
       err.code === 'mail_disabled'
         ? 503
-        : err.code === 'mail_not_synced' || err.code === 'mail_template_exists' || err.code === 'mail_template_limit'
+        : err.code === 'mail_not_synced' ||
+            err.code === 'mail_not_incoming' ||
+            err.code === 'mail_template_exists' ||
+            err.code === 'mail_template_limit'
           ? 409
           : err.code === 'mail_template_missing'
             ? 404

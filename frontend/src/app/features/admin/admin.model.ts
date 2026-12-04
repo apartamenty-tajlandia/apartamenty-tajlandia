@@ -49,6 +49,8 @@ export interface InquiryRecord extends Omit<InquiryRequest, 'website'> {
   createdAt: string;
 }
 
+export type MailPlaceAction = 'trash' | 'archive' | 'important' | 'unimportant';
+
 export interface MailFolder {
   id: string;
   folderId: string;
@@ -66,6 +68,7 @@ export interface MailMessageRow {
   subject: string;
   snippet: string;
   unread: boolean;
+  important?: boolean;
   hasAttachment: boolean;
   occurredAt: string;
   bodyStored: boolean;
@@ -76,6 +79,12 @@ export interface MailMessage extends MailMessageRow {
   text: string;
   html: string;
   attachmentNames?: string[];
+}
+
+export interface MailLayout {
+  brand: string;
+  logoUrl: string;
+  footer: string;
 }
 
 export interface MailTemplate {
